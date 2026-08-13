@@ -2379,26 +2379,33 @@ export function AdminPortal() {
                     </div>
 
                     {/* Rendered Signature Box */}
-                    <div className="pt-2 border-t-2 border-purple-500/40 space-y-3">
+                    <div className="pt-2 border-t-2 border-cyan-500/40 space-y-3">
                       <div className="flex items-center gap-3">
-                        {emailBranding.logoUrl ? (
-                          <img src={emailBranding.logoUrl} alt="Logo" className="w-10 h-10 object-contain rounded-lg border border-purple-500/30" />
-                        ) : (
-                          <div className="w-10 h-10 rounded-lg bg-purple-600 text-white font-black text-sm flex items-center justify-center">
-                            AI
-                          </div>
-                        )}
+                        <div className="w-11 h-11 rounded-xl bg-[#020617] border border-cyan-400 flex items-center justify-center text-pink-400 font-black text-xs shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.2)]">
+                          এআই
+                        </div>
                         <div>
-                          <div className="font-bold text-white text-sm">{emailBranding.senderName || 'Ai Bangla Engineering Team'}</div>
+                          <div className="font-bold text-white text-sm flex items-center gap-2">
+                            <span>{emailBranding.senderName || 'Ai Bangla Engineering Team'}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-[9px] text-cyan-300 font-mono font-bold">
+                              এআই Bangla Official
+                            </span>
+                          </div>
                           <div className="text-[11px] text-purple-300 font-mono">{emailBranding.brandName || 'Ai Bangla'} • {emailBranding.tagline || 'Enterprise AI Solutions'}</div>
                         </div>
                       </div>
 
                       <div className="text-[11px] text-neutral-400 font-mono space-y-0.5 pt-1">
-                        <div>🌐 Website: <a href={emailBranding.websiteUrl || 'https://aibangla.com.bd'} className="text-cyan-400 underline">{emailBranding.websiteUrl || 'https://aibangla.com.bd'}</a></div>
+                        <div>🌐 Website: <a href={emailBranding.websiteUrl || 'https://aibangla.com.bd'} className="text-cyan-400 underline font-semibold">{emailBranding.websiteUrl || 'https://aibangla.com.bd'}</a></div>
                         <div>✉️ Direct Email: <span className="text-cyan-300">{emailBranding.senderEmail || 'contact@aibangla.com.bd'}</span></div>
-                        <div>📍 HQ: <span>{emailBranding.address || 'Gulshan Avenue, Dhaka 1212, Bangladesh'}</span></div>
+                        <div>📍 HQ: <span>{emailBranding.address || 'Gulshan Avenue, Dhaka 1212, Bangladesh'}</span> &nbsp;|&nbsp; 🛡️ Powered by Ai Bangla Engine</div>
                       </div>
+
+                      {emailBranding.customSignature && (
+                        <div className="pt-2 border-t border-dashed border-white/10 text-neutral-300 text-xs italic">
+                          {emailBranding.customSignature}
+                        </div>
+                      )}
 
                       <div className="pt-3 border-t border-white/10 text-center text-[10px] text-neutral-500 font-mono">
                         {emailBranding.footerText || '© 2026 Ai Bangla. All rights reserved.'}

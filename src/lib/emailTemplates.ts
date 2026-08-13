@@ -103,36 +103,40 @@ export function generateProfessionalEmailHtml(params: EmailTemplateParams): { su
 
   const cleanWebDisplay = websiteUrl.replace(/^https?:\/\//, '');
 
-  const signatureBlock = branding.customSignature ? `
-    <div style="margin-top: 32px; border-top: 2px solid #06b6d4; padding-top: 20px; color: #e5e7eb; font-size: 14px; line-height: 1.6;">
-      ${branding.customSignature}
-    </div>
-  ` : `
+  const signatureBlock = `
     <div style="margin-top: 36px; border-top: 2px solid #06b6d4; padding-top: 20px;">
       <table style="width: 100%; border-collapse: collapse;">
         <tr>
-          <td style="vertical-align: top; width: 50px;">
-            ${logoUrl ? `
-              <img src="${logoUrl}" alt="${brandName}" style="width: 44px; height: 44px; border-radius: 12px; object-fit: contain; background: #030712; border: 1px solid #1f2937;" />
-            ` : `
-              <div style="width: 44px; height: 44px; border-radius: 12px; background: #030712; border: 1px solid #38bdf8; color: #38bdf8; font-weight: 900; font-size: 13px; text-align: center; line-height: 44px;">
-                এআই
-              </div>
-            `}
+          <td style="vertical-align: top; width: 52px;">
+            <div style="width: 48px; height: 48px; border-radius: 12px; background: #020617; border: 1.5px solid #38bdf8; text-align: center; line-height: 48px;">
+              <span style="font-size: 14px; font-weight: 900; color: #ec4899;">এআই</span>
+            </div>
           </td>
-          <td style="vertical-align: top; padding-left: 12px;">
-            <p style="margin: 0; font-size: 15px; font-weight: bold; color: #ffffff;">${fromName}</p>
-            <p style="margin: 2px 0; font-size: 12px; color: #06b6d4; font-weight: 600;">${tagline}</p>
+          <td style="vertical-align: top; padding-left: 14px;">
+            <div style="margin: 0; padding: 0;">
+              <span style="font-size: 15px; font-weight: 800; color: #ffffff;">${fromName}</span>
+              <span style="display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; background-color: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 10px; font-weight: 800;">
+                এআই Bangla Official
+              </span>
+            </div>
+            <p style="margin: 2px 0 0 0; font-size: 12px; color: #a855f7; font-weight: 700;">
+              ${brandName} • ${tagline}
+            </p>
             <p style="margin: 6px 0 0 0; font-size: 11px; color: #9ca3af; font-family: monospace;">
-              🌐 <a href="${websiteUrl}" style="color: #38bdf8; text-decoration: none;">${cleanWebDisplay}</a> &nbsp;|&nbsp; 
+              🌐 <a href="${websiteUrl}" style="color: #38bdf8; text-decoration: none; font-weight: 600;">${cleanWebDisplay}</a> &nbsp;|&nbsp; 
               ✉️ <a href="mailto:${senderEmail}" style="color: #38bdf8; text-decoration: none;">${senderEmail}</a>
             </p>
             <p style="margin: 3px 0 0 0; font-size: 11px; color: #6b7280; font-family: monospace;">
-              📍 ${address} &nbsp;|&nbsp; 🛡️ Verified Partner
+              📍 ${address} &nbsp;|&nbsp; 🛡️ Powered by Ai Bangla Engine
             </p>
           </td>
         </tr>
       </table>
+      ${branding.customSignature ? `
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed #1f2937; color: #cbd5e1; font-size: 13px;">
+          ${branding.customSignature}
+        </div>
+      ` : ''}
     </div>
   `;
 
