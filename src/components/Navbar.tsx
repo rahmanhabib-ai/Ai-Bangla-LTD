@@ -45,8 +45,16 @@ export function Navbar({ activeTab, setActiveTab, onOpenBooking, content }: Navb
           className="flex items-center gap-3 cursor-pointer group"
         >
           <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-cyan-400 p-[1px] shadow-[0_0_20px_rgba(6,182,212,0.4)] group-hover:shadow-[0_0_30px_rgba(6,182,212,0.7)] transition-all duration-300">
-            <div className="w-full h-full bg-[#080b12] rounded-[11px] flex items-center justify-center">
-              <Cpu className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform duration-300" />
+            <div className="w-full h-full bg-[#080b12] rounded-[11px] flex items-center justify-center overflow-hidden">
+              {content?.siteLogoUrl ? (
+                <img 
+                  src={content.siteLogoUrl} 
+                  alt={content?.brandName || 'Ai Bangla'} 
+                  className="w-full h-full object-contain p-1 rounded-[10px]"
+                />
+              ) : (
+                <Cpu className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform duration-300" />
+              )}
             </div>
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>

@@ -2843,6 +2843,240 @@ export function AdminPortal() {
               </p>
             </div>
 
+            <div className="p-6 rounded-2xl bg-[#090d16] border border-cyan-500/30 space-y-6 shadow-xl">
+              <div>
+                <h4 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
+                  <span>🎨</span>
+                  <span>Website Branding, Title, Logo & Favicon Settings</span>
+                </h4>
+                <p className="text-xs text-neutral-400 font-mono">
+                  Manage browser tab title, slogan, meta tags, header logo, and website favicon icon.
+                </p>
+              </div>
+
+              {/* 1. Website Title, Slogan & Meta Tags */}
+              <div className="space-y-4 p-4 rounded-xl bg-black/40 border border-white/10">
+                <h5 className="text-xs font-mono text-cyan-400 font-bold uppercase tracking-wider">
+                  🌐 Website Title & Meta Settings
+                </h5>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-neutral-300 mb-1">
+                      Website Main Title (ওয়েবসাইটের প্রধান শিরোনাম)
+                    </label>
+                    <input
+                      type="text"
+                      value={content.siteTitle || ''}
+                      onChange={e => setContent({ ...content, siteTitle: e.target.value })}
+                      placeholder="e.g. Ai Bangla - Sovereign AI Infrastructure & Enterprise Ecosystem"
+                      className="w-full bg-[#05070e] border border-white/10 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    />
+                    <span className="text-[10px] text-neutral-500 font-mono mt-1 block">
+                      Displays in browser tab title across pages
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-neutral-300 mb-1">
+                      App Slogan / Tagline (অ্যাপসের স্লোগান / ট্যাগলাইন)
+                    </label>
+                    <input
+                      type="text"
+                      value={content.siteSlogan || ''}
+                      onChange={e => setContent({ ...content, siteSlogan: e.target.value })}
+                      placeholder="e.g. Pioneering Artificial Intelligence for Bangladesh & Beyond"
+                      className="w-full bg-[#05070e] border border-white/10 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    />
+                    <span className="text-[10px] text-neutral-500 font-mono mt-1 block">
+                      Used for SEO meta slogan and secondary branding
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-neutral-300 mb-1">
+                      Meta Tags / Keywords (সার্চ ট্যাগ / কিওয়ার্ডস)
+                    </label>
+                    <input
+                      type="text"
+                      value={content.metaKeywords || ''}
+                      onChange={e => setContent({ ...content, metaKeywords: e.target.value })}
+                      placeholder="Ai Bangla, Voice AI, Bangla LLM, POS Automation, Bangladesh AI"
+                      className="w-full bg-[#05070e] border border-white/10 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-neutral-300 mb-1">
+                      Meta Description (সাইট বর্ণনা)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={content.metaDescription || ''}
+                      onChange={e => setContent({ ...content, metaDescription: e.target.value })}
+                      placeholder="Bangladesh’s premier artificial intelligence solution provider..."
+                      className="w-full bg-[#05070e] border border-white/10 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Logo & Favicon Upload / URL Manager */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Header Logo Box */}
+                <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h5 className="text-xs font-mono text-cyan-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                      <span>🖼️</span> App / Header Logo
+                    </h5>
+                    {content.siteLogoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setContent({ ...content, siteLogoUrl: '' })}
+                        className="text-[10px] text-rose-400 hover:text-rose-300 font-mono underline cursor-pointer"
+                      >
+                        Reset to Default CPU Icon
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="w-14 h-14 rounded-xl bg-[#080b12] border border-cyan-500/40 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                      {content.siteLogoUrl ? (
+                        <img src={content.siteLogoUrl} alt="Logo Preview" className="w-full h-full object-contain" />
+                      ) : (
+                        <span className="text-[10px] text-neutral-500 text-center font-mono">No Custom Logo</span>
+                      )}
+                    </div>
+                    <div className="space-y-1.5 flex-1">
+                      <label className="block text-[11px] font-mono text-neutral-300">
+                        Upload Logo File (পিসি থেকে ফাইল সিলেক্ট করুন)
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 2 * 1024 * 1024) {
+                            triggerNotify('⚠️ Logo file is too large. Max 2MB allowed.');
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            const res = ev.target?.result as string;
+                            setContent({ ...content, siteLogoUrl: res });
+                            triggerNotify('🖼️ Logo image uploaded and updated!');
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                        className="block w-full text-[11px] text-neutral-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-mono file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-mono text-neutral-400 mb-1">
+                      Or Paste Direct Logo Image URL:
+                    </label>
+                    <input
+                      type="text"
+                      value={content.siteLogoUrl || ''}
+                      onChange={e => setContent({ ...content, siteLogoUrl: e.target.value })}
+                      placeholder="https://example.com/logo.png"
+                      className="w-full bg-[#05070e] border border-white/10 rounded-xl p-2 text-xs text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Favicon Icon Box */}
+                <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h5 className="text-xs font-mono text-cyan-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                      <span>🔖</span> Favicon Icon (ফেভ আইকন)
+                    </h5>
+                    {content.siteFaviconUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setContent({ ...content, siteFaviconUrl: '' })}
+                        className="text-[10px] text-rose-400 hover:text-rose-300 font-mono underline cursor-pointer"
+                      >
+                        Reset Favicon
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="w-14 h-14 rounded-xl bg-[#080b12] border border-cyan-500/40 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                      {content.siteFaviconUrl ? (
+                        <img src={content.siteFaviconUrl} alt="Favicon Preview" className="w-8 h-8 object-contain" />
+                      ) : (
+                        <span className="text-[10px] text-neutral-500 text-center font-mono">No Favicon</span>
+                      )}
+                    </div>
+                    <div className="space-y-1.5 flex-1">
+                      <label className="block text-[11px] font-mono text-neutral-300">
+                        Upload Favicon Icon (পিসি থেকে আইকন ফাইল সিলেক্ট করুন)
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*,.ico,.png,.svg"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 1 * 1024 * 1024) {
+                            triggerNotify('⚠️ Favicon file is too large. Max 1MB allowed.');
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            const res = ev.target?.result as string;
+                            setContent({ ...content, siteFaviconUrl: res });
+                            triggerNotify('🔖 Favicon icon uploaded and updated!');
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                        className="block w-full text-[11px] text-neutral-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-mono file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-mono text-neutral-400 mb-1">
+                      Or Paste Direct Favicon URL:
+                    </label>
+                    <input
+                      type="text"
+                      value={content.siteFaviconUrl || ''}
+                      onChange={e => setContent({ ...content, siteFaviconUrl: e.target.value })}
+                      placeholder="https://example.com/favicon.ico"
+                      className="w-full bg-[#05070e] border border-white/10 rounded-xl p-2 text-xs text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-white/10 pt-4">
+                <span className="text-xs text-neutral-400 font-mono">
+                  * All changes are saved persistently in database
+                </span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!content) return;
+                    await updateHomepageContent(content);
+                    triggerNotify('✅ ব্র্যান্ডিং, সাইট টাইটেল, লোগো ও ফেভ আইকন সফলভাবে সেভ করা হয়েছে!');
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 text-black font-bold text-xs shadow-lg flex items-center gap-2 cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>Save Branding & Site Settings</span>
+                </button>
+              </div>
+            </div>
+
             <div className="p-6 rounded-2xl bg-[#090d16] border border-white/10 space-y-4">
               <div>
                 <h4 className="text-xs font-mono text-cyan-400 uppercase tracking-wider mb-3">Global Header & Navbar Branding</h4>

@@ -3,6 +3,12 @@ export interface HomepageContent {
   brandBadge?: string;
   brandSubtitle?: string;
   headerCtaText?: string;
+  siteTitle?: string;
+  siteSlogan?: string;
+  metaKeywords?: string;
+  metaDescription?: string;
+  siteLogoUrl?: string;
+  siteFaviconUrl?: string;
   heroTitle: string;
   heroSubtitle: string;
   heroPrimaryBtnText?: string;

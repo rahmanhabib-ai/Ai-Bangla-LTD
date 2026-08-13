@@ -51,6 +51,55 @@ export default function App() {
     loadAppData();
   }, [activeTab]);
 
+  // Dynamic Page Title, Favicon and Meta Tags Manager
+  useEffect(() => {
+    const baseTitle = content?.siteTitle || content?.brandName || 'Ai Bangla - Sovereign AI Infrastructure';
+    
+    let pageTitle = baseTitle;
+    if (activeTab === 'services') pageTitle = `সার্ভিসসমূহ ও সাব-ডোমেইন | ${baseTitle}`;
+    else if (activeTab === 'portfolio') pageTitle = `পোর্টফোলিও ও প্রজেক্ট | ${baseTitle}`;
+    else if (activeTab === 'schedule') pageTitle = `মিটিং বুকিং ও পরামর্শ | ${baseTitle}`;
+    else if (activeTab === 'contact') pageTitle = `যোগাযোগ করুন | ${baseTitle}`;
+    else if (activeTab === 'privacy') pageTitle = `প্রাইভেসি পলিসি | ${baseTitle}`;
+    else if (activeTab === 'terms') pageTitle = `টার্মস অ্যান্ড কন্ডিশনস | ${baseTitle}`;
+    else if (activeTab === 'admin') pageTitle = `এডমিন পোর্টাল | ${baseTitle}`;
+
+    document.title = pageTitle;
+
+    // Update Favicon dynamically
+    if (content?.siteFaviconUrl) {
+      let faviconLink = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+      if (!faviconLink) {
+        faviconLink = document.createElement('link');
+        faviconLink.rel = 'icon';
+        document.head.appendChild(faviconLink);
+      }
+      faviconLink.href = content.siteFaviconUrl;
+    }
+
+    // Update Meta Description
+    if (content?.metaDescription) {
+      let metaDesc = document.querySelector("meta[name='description']");
+      if (!metaDesc) {
+        metaDesc = document.createElement('meta');
+        metaDesc.setAttribute('name', 'description');
+        document.head.appendChild(metaDesc);
+      }
+      metaDesc.setAttribute('content', content.metaDescription);
+    }
+
+    // Update Meta Keywords
+    if (content?.metaKeywords) {
+      let metaKey = document.querySelector("meta[name='keywords']");
+      if (!metaKey) {
+        metaKey = document.createElement('meta');
+        metaKey.setAttribute('name', 'keywords');
+        document.head.appendChild(metaKey);
+      }
+      metaKey.setAttribute('content', content.metaKeywords);
+    }
+  }, [activeTab, content]);
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
