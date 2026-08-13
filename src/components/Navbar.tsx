@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Cpu, Calendar, ShieldCheck } from 'lucide-react';
+import { Menu, X, Calendar, ShieldCheck } from 'lucide-react';
 import { HomepageContent } from '@/types';
+import { AiVoiceBrandLogo } from '@/components/AiVoiceBrandLogo';
 
 interface NavbarProps {
   activeTab: string;
@@ -10,7 +11,12 @@ interface NavbarProps {
   content?: HomepageContent | null;
 }
 
-export function Navbar({ activeTab, setActiveTab, onOpenBooking, content }: NavbarProps) {
+export function Navbar({
+  activeTab,
+  setActiveTab,
+  onOpenBooking,
+  content,
+}: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -39,42 +45,14 @@ export function Navbar({ activeTab, setActiveTab, onOpenBooking, content }: Navb
       }`}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-        {/* Brand Logo & Name */}
+        {/* Brand Logo & Name using AiVoiceBrandLogo */}
         <div 
           onClick={() => { setActiveTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-          className="flex items-center gap-3 cursor-pointer group"
+          className="cursor-pointer group"
         >
-          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-cyan-400 p-[1px] shadow-[0_0_20px_rgba(6,182,212,0.4)] group-hover:shadow-[0_0_30px_rgba(6,182,212,0.7)] transition-all duration-300">
-            <div className="w-full h-full bg-[#080b12] rounded-[11px] flex items-center justify-center overflow-hidden">
-              {content?.siteLogoUrl ? (
-                <img 
-                  src={content.siteLogoUrl} 
-                  alt={content?.brandName || 'Ai Bangla'} 
-                  className="w-full h-full object-contain p-1 rounded-[10px]"
-                />
-              ) : (
-                <Cpu className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform duration-300" />
-              )}
-            </div>
-            <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-500"></span>
-            </span>
-          </div>
-          
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="text-white font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-neutral-100 to-cyan-300">
-                {content?.brandName || 'Ai Bangla'}
-              </span>
-              <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-                {content?.brandBadge || 'BD HUB'}
-              </span>
-            </div>
-            <span className="text-[10px] font-mono text-cyan-400/80 tracking-widest uppercase">
-              {content?.brandSubtitle || 'aibangla.com.bd'}
-            </span>
-          </div>
+          <AiVoiceBrandLogo
+            customLogoUrl={content?.siteLogoUrl}
+          />
         </div>
 
         {/* Desktop Nav */}

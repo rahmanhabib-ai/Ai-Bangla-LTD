@@ -115,8 +115,8 @@ export function generateProfessionalEmailHtml(params: EmailTemplateParams): { su
             ${logoUrl ? `
               <img src="${logoUrl}" alt="${brandName}" style="width: 44px; height: 44px; border-radius: 12px; object-fit: contain; background: #030712; border: 1px solid #1f2937;" />
             ` : `
-              <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #000000; font-weight: 900; font-size: 18px; text-align: center; line-height: 44px;">
-                ${brandName.substring(0, 2).toUpperCase()}
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: #030712; border: 1px solid #38bdf8; color: #38bdf8; font-weight: 900; font-size: 13px; text-align: center; line-height: 44px;">
+                এআই
               </div>
             `}
           </td>
@@ -152,9 +152,17 @@ export function generateProfessionalEmailHtml(params: EmailTemplateParams): { su
       <div style="display: inline-block; padding: 6px 16px; border-radius: 9999px; background-color: ${badgeBg}; border: 1px solid ${badgeColor}; color: ${badgeColor}; font-size: 11px; font-weight: 800; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase;">
         ${badgeText}
       </div>
-      <h1 style="margin: 0; font-size: 26px; font-weight: 900; color: #ffffff; letter-spacing: -0.5px; display: flex; align-items: center; justify-content: center; gap: 10px;">
-        ${logoUrl ? `<img src="${logoUrl}" alt="${brandName}" style="height: 32px; width: auto; vertical-align: middle;" />` : ''}
-        <span>${brandName}</span> <span style="color: #06b6d4;">.</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 900; color: #ffffff; letter-spacing: -0.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+        ${logoUrl ? `
+          <img src="${logoUrl}" alt="${brandName}" style="height: 36px; width: auto; vertical-align: middle; border-radius: 8px;" />
+        ` : `
+          <span style="display: inline-block; padding: 3px 8px; font-size: 14px; font-weight: 900; border-radius: 6px; background: linear-gradient(90deg, rgba(168,85,247,0.3), rgba(236,72,153,0.3)); border: 1px solid rgba(216,180,254,0.6); color: #f472b6; vertical-align: middle;">
+            এআই
+          </span>
+          <span style="font-weight: 900; font-size: 26px; background: linear-gradient(90deg, #38bdf8, #818cf8, #22d3ee); -webkit-background-clip: text; color: #38bdf8; vertical-align: middle;">
+            Bangla
+          </span>
+        `}
       </h1>
       <p style="margin: 6px 0 0 0; font-size: 12px; color: #9ca3af; font-weight: 500;">
         ${tagline}

@@ -66,38 +66,36 @@ export default function App() {
 
     document.title = pageTitle;
 
-    // Update Favicon dynamically
-    if (content?.siteFaviconUrl) {
-      let faviconLink = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
-      if (!faviconLink) {
-        faviconLink = document.createElement('link');
-        faviconLink.rel = 'icon';
-        document.head.appendChild(faviconLink);
-      }
-      faviconLink.href = content.siteFaviconUrl;
+    // Dynamic SVG Favicon matching AiVoiceBrandLogo
+    let faviconLink = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+    if (!faviconLink) {
+      faviconLink = document.createElement('link');
+      faviconLink.rel = 'icon';
+      document.head.appendChild(faviconLink);
     }
+
+    const voiceLogoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="24" fill="#020617"/><path d="M 30 10 L 30 22 M 50 10 L 50 22 M 70 10 L 70 22" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/><path d="M 30 78 L 30 90 M 50 78 L 50 90 M 70 78 L 70 90" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/><rect x="22" y="22" width="56" height="56" rx="14" fill="#020617" stroke="#38bdf8" stroke-width="5"/><circle cx="50" cy="50" r="8" fill="#a855f7"/><circle cx="35" cy="35" r="4" fill="#22d3ee"/><circle cx="65" cy="35" r="4" fill="#f43f5e"/><circle cx="35" cy="65" r="4" fill="#a855f7"/><circle cx="65" cy="65" r="4" fill="#38bdf8"/></svg>`;
+    faviconLink.href = `data:image/svg+xml;utf8,${encodeURIComponent(voiceLogoSvg)}`;
 
     // Update Meta Description
-    if (content?.metaDescription) {
-      let metaDesc = document.querySelector("meta[name='description']");
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta');
-        metaDesc.setAttribute('name', 'description');
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.setAttribute('content', content.metaDescription);
+    const currentDesc = content?.metaDescription || content?.siteDescription || 'Ai Bangla (এআই বাংলা) - বাংলাদেশের শীর্ষশ্রেণির এআই ও কৃত্রিম বুদ্ধিমত্তা প্ল্যাটফর্ম। ভয়েস এআই, ডাটা অ্যানালিটিক্স, কাস্টম লার্জ ল্যাঙ্গুয়েজ মডেল ও বিজনেস অটোমেশন সলিউশন।';
+    let metaDesc = document.querySelector("meta[name='description']");
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.setAttribute('name', 'description');
+      document.head.appendChild(metaDesc);
     }
+    metaDesc.setAttribute('content', currentDesc);
 
     // Update Meta Keywords
-    if (content?.metaKeywords) {
-      let metaKey = document.querySelector("meta[name='keywords']");
-      if (!metaKey) {
-        metaKey = document.createElement('meta');
-        metaKey.setAttribute('name', 'keywords');
-        document.head.appendChild(metaKey);
-      }
-      metaKey.setAttribute('content', content.metaKeywords);
+    const currentKw = content?.metaKeywords || 'Ai Bangla, এআই বাংলা, AI in Bangladesh, Bangla AI Tools, কৃত্রিম বুদ্ধিমত্তা বাংলাদেশ, AI Automation Bangladesh, Bangla Speech AI, Best AI Company BD, aibangla.com.bd';
+    let metaKey = document.querySelector("meta[name='keywords']");
+    if (!metaKey) {
+      metaKey = document.createElement('meta');
+      metaKey.setAttribute('name', 'keywords');
+      document.head.appendChild(metaKey);
     }
+    metaKey.setAttribute('content', currentKw);
   }, [activeTab, content]);
 
   const scrollToSection = (id: string) => {

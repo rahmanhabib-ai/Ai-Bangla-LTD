@@ -31,6 +31,7 @@ import {
   Building2,
   Eye
 } from 'lucide-react';
+import { AiVoiceBrandLogo } from '@/components/AiVoiceBrandLogo';
 import { 
   HomepageContent, 
   SubdomainItem, 
@@ -969,18 +970,17 @@ export function AdminPortal() {
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 p-6 rounded-3xl bg-[#090d16] border border-purple-500/30 shadow-2xl">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-500/40 flex items-center justify-center font-bold">
-              <ShieldCheck className="w-7 h-7" />
-            </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <AiVoiceBrandLogo customLogoUrl={content?.siteLogoUrl} />
+            <div className="h-8 w-px bg-white/10 hidden sm:block" />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Ai Bangla Admin Portal</h1>
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Admin Control Portal</h1>
                 <span className="px-2.5 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold">
                   LIVE CONTROL
                 </span>
               </div>
-              <p className="text-neutral-400 text-xs sm:text-sm font-mono mt-0.5">
+              <p className="text-neutral-400 text-xs font-mono mt-0.5">
                 Central dynamic manager for aibangla.com.bd & connected sub-domains
               </p>
             </div>

@@ -1,5 +1,6 @@
 import { Cpu, MapPin, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { HomepageContent } from '@/types';
+import { AiVoiceBrandLogo } from '@/components/AiVoiceBrandLogo';
 
 interface FooterProps {
   setActiveTab: (tab: string) => void;
@@ -13,11 +14,11 @@ export function Footer({ setActiveTab, content }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.3)]">
-                <Cpu className="w-5 h-5" />
-              </div>
-              <span className="text-white font-bold text-xl tracking-tight">Ai Bangla</span>
+            <div
+              onClick={() => { setActiveTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className="cursor-pointer inline-block"
+            >
+              <AiVoiceBrandLogo customLogoUrl={content?.siteLogoUrl} />
             </div>
 
             <p className="text-neutral-400 text-sm leading-relaxed max-w-sm">
