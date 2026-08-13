@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "UserGoogleIntegration": {
+      "title": "User Google Integration Tokens",
+      "description": "Stores user Google OAuth tokens and connection state for Workspace, Tasks, and Calendar APIs",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "photoURL": {
+          "type": "string"
+        },
+        "accessToken": {
+          "type": "string"
+        },
+        "connectedAt": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "accessToken"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/integrations/{integrationId}": {
+      "schema": {
+        "$ref": "#/entities/UserGoogleIntegration"
+      },
+      "description": "User specific OAuth tokens and integration parameters"
+    },
+    "/oauth_tokens/{tokenId}": {
+      "schema": {
+        "$ref": "#/entities/UserGoogleIntegration"
+      },
+      "description": "Global active integration token status"
+    }
+  }
+}

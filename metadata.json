@@ -1,5 +1,6 @@
 {
-  "name": "Remix Untitled",
-  "description": "",
-  "requestFramePermissions": []
+  "name": "Ai Bangla",
+  "description": "Ai Bangla - Central AI Ecosystem & Hub Platform for Bangladesh",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

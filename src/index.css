@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+@layer utilities {
+  @keyframes marquee-right {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+  }
+  @keyframes marquee-left {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee-right {
+    display: flex;
+    width: max-content;
+    animation: marquee-right 40s linear infinite;
+  }
+  .animate-marquee-left {
+    display: flex;
+    width: max-content;
+    animation: marquee-left 40s linear infinite;
+  }
+  .animate-marquee-right:hover,
+  .animate-marquee-left:hover {
+    animation-play-state: paused;
+  }
+}
+
 @theme {
   --animate-spotlight: spotlight 2s ease .75s 1 forwards;
   
@@ -14,3 +39,4 @@
     }
   }
 }
+
