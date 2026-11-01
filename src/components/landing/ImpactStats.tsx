@@ -14,22 +14,22 @@ export function ImpactStats({ content }: ImpactStatsProps) {
   ];
 
   return (
-    <section className="py-20 bg-[#080c16] border-y border-white/5 relative">
+    <section className="py-12 sm:py-16 md:py-20 bg-[#080c16] border-y border-white/5 relative">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 md:gap-8 text-center">
           {statsList.map((st, idx) => (
             <motion.div
               key={idx}
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
-              className="p-6 rounded-2xl bg-white/[0.01] border border-cyan-500/10 hover:border-cyan-500/30 transition-all"
+              transition={{ duration: 0.4, delay: idx * 0.08 }}
+              className="p-4 sm:p-6 rounded-2xl bg-white/[0.01] border border-cyan-500/10 hover:border-cyan-500/30 transition-all flex flex-col justify-center"
             >
-              <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-cyan-300 tracking-tight mb-2">
+              <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-cyan-300 tracking-tight mb-1 sm:mb-2 leading-tight">
                 {st.value}
               </div>
-              <div className="text-xs sm:text-sm text-neutral-400 font-mono tracking-wider uppercase">
+              <div className="text-[10px] sm:text-xs md:text-sm text-neutral-400 font-mono tracking-wider uppercase leading-snug">
                 {st.label}
               </div>
             </motion.div>

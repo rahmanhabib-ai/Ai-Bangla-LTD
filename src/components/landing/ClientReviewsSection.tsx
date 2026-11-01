@@ -92,26 +92,24 @@ export function ClientReviewsSection({ content }: ClientReviewsSectionProps) {
   };
 
   return (
-    <section id="reviews" className="py-20 bg-[#080d1a] border-t border-slate-800/80 relative overflow-hidden">
+    <section id="reviews" className="py-14 sm:py-20 bg-[#080d1a] border-t border-slate-800/80 relative overflow-hidden">
       {/* Glow Effects */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-cyan-400 text-xs font-semibold tracking-wide uppercase mb-4">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-cyan-400 text-xs font-semibold tracking-wide uppercase mb-3 sm:mb-4">
             <Star className="w-3.5 h-3.5 fill-cyan-400" />
             Verified Client Reviews & Testimonials
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             What Our B2B Clients & Enterprise Partners Say
           </h2>
-          <p className="mt-4 text-slate-400 text-base sm:text-lg leading-relaxed">
+          <p className="mt-3 text-slate-400 text-xs sm:text-sm md:text-base leading-relaxed">
             Real feedback from business leaders, CTOs, and retail operators who scheduled AI strategy consultation sessions with Ai Bangla.
           </p>
-
-
 
           {submittedMessage && (
             <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium">
@@ -131,15 +129,15 @@ export function ClientReviewsSection({ content }: ClientReviewsSectionProps) {
         ) : (
           <div className="relative w-full overflow-hidden py-4">
             {/* Side Fade Gradients */}
-            <div className="absolute top-0 bottom-0 left-0 w-20 z-10 bg-gradient-to-r from-[#080d1a] to-transparent pointer-events-none" />
-            <div className="absolute top-0 bottom-0 right-0 w-20 z-10 bg-gradient-to-l from-[#080d1a] to-transparent pointer-events-none" />
+            <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 z-10 bg-gradient-to-r from-[#080d1a] to-transparent pointer-events-none" />
+            <div className="absolute top-0 bottom-0 right-0 w-12 sm:w-20 z-10 bg-gradient-to-l from-[#080d1a] to-transparent pointer-events-none" />
 
             {/* Marquee Track (Scrolling RIGHT) */}
-            <div className="animate-marquee-right gap-6">
+            <div className="animate-marquee-right gap-4 sm:gap-6">
               {[...reviews, ...reviews, ...reviews].map((rev, index) => (
                 <div
                   key={`${rev.id}-${index}`}
-                  className="w-[340px] sm:w-[380px] shrink-0 bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 border border-slate-800/90 hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/10 transition-all flex flex-col justify-between group cursor-default"
+                  className="w-[280px] sm:w-[340px] md:w-[380px] shrink-0 bg-slate-900/80 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-slate-800/90 hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/10 transition-all flex flex-col justify-between group cursor-default"
                 >
                   <div>
                     {/* Top Bar: Rating & Badge */}

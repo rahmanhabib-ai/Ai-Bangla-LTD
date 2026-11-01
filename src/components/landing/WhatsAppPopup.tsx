@@ -41,10 +41,10 @@ export function WhatsAppPopup({
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end max-w-[calc(100vw-32px)]">
       {/* WhatsApp Chat Popup Box */}
       {isOpen && (
-        <div className="w-[330px] sm:w-[370px] bg-[#0c121e] border border-emerald-500/30 rounded-3xl shadow-2xl shadow-emerald-950/50 overflow-hidden mb-4 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
+        <div className="w-[calc(100vw-32px)] max-w-[360px] sm:w-[370px] bg-[#0c121e] border border-emerald-500/30 rounded-2xl sm:rounded-3xl shadow-2xl shadow-emerald-950/50 overflow-hidden mb-3 sm:mb-4 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white flex items-center justify-between">
             <div className="flex items-center gap-3">

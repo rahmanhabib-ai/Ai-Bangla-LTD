@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Calendar, ShieldCheck } from 'lucide-react';
+import { Menu, X, Calendar } from 'lucide-react';
 import { HomepageContent } from '@/types';
 import { AiVoiceBrandLogo } from '@/components/AiVoiceBrandLogo';
 
@@ -40,15 +40,15 @@ export function Navbar({
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${
         isScrolled
-          ? 'bg-[#050505]/85 backdrop-blur-md border-b border-cyan-500/20 shadow-[0_4px_30px_rgba(0,210,255,0.15)]'
-          : 'bg-[#050505]/60 backdrop-blur-sm border-b border-white/5'
+          ? 'bg-[#050505]/90 backdrop-blur-md border-b border-cyan-500/20 shadow-[0_4px_30px_rgba(0,210,255,0.15)]'
+          : 'bg-[#050505]/70 backdrop-blur-sm border-b border-white/5'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
         {/* Brand Logo & Name using AiVoiceBrandLogo */}
         <div 
           onClick={() => { setActiveTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-          className="cursor-pointer group"
+          className="cursor-pointer group py-1"
         >
           <AiVoiceBrandLogo
             customLogoUrl={content?.siteLogoUrl}
@@ -84,29 +84,10 @@ export function Navbar({
             <Calendar className="w-4 h-4" />
             <span>{content?.headerCtaText || 'Book AI Consultation'}</span>
           </button>
-
-          <button
-            onClick={() => setActiveTab('admin')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-300 ${
-              activeTab === 'admin'
-                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]'
-                : 'bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/10 hover:border-purple-500/30 hover:text-purple-300'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4 text-purple-400" />
-            <span>Admin Portal</span>
-          </button>
         </div>
 
         {/* Mobile Menu Toggle */}
         <div className="lg:hidden flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab('admin')}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-purple-500/10 text-purple-300 border border-purple-500/30"
-          >
-            Admin
-          </button>
-
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 rounded-lg bg-white/5 border border-white/10 text-neutral-300 hover:text-white"
@@ -153,17 +134,6 @@ export function Navbar({
               >
                 <Calendar className="w-4 h-4" />
                 <span>Book AI Consultation</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setActiveTab('admin');
-                  setIsMobileMenuOpen(false);
-                }}
-                className="w-full py-3 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-300 text-sm font-semibold flex items-center justify-center gap-2"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Admin Portal</span>
               </button>
             </div>
           </motion.div>

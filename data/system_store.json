@@ -1,0 +1,433 @@
+{
+  "homepageContent": {
+    "siteFaviconUrl": "",
+    "footerEmail": "contact@aibangla.com.bd",
+    "metaKeywords": "Ai Bangla, Voice AI, Bangla LLM, POS Automation, Enterprise AI, Bangladesh AI",
+    "visionPillar1Desc": "In-house dataset curation and continuous pre-training focused on Bengali dialect variations, legal texts, government gazettes, and retail vernacular.",
+    "footerPhone": "+880 1815-034647",
+    "footerCopyright": "© 2026 Ai Bangla (aibangla.com.bd). All Rights Reserved. Bangladesh.",
+    "siteSlogan": "Pioneering Artificial Intelligence for Bangladesh & Beyond",
+    "projectsSectionBadge": "AI PROJECTS SHOWCASE",
+    "privacyTitle": "Privacy Policy & Data Security",
+    "visionPillar1Title": "Proprietary Bangla LLM Training",
+    "subdomainSectionSubtitle": "Access our enterprise-grade AI applications directly through dedicated sub-domains powered by Ai Bangla Central Core.",
+    "visionStat2Label": "Voice Latency Target",
+    "metaDescription": "Bangladesh’s premier artificial intelligence solution provider & software hive company. Central ecosystem platform powering voice automation, smart POS, and Bangla LLM models.",
+    "heroPrimaryBtnText": "Explore AI Projects",
+    "brandSubtitle": "aibangla.com.bd",
+    "subdomainSectionBadge": "CENTRAL ECOSYSTEM HUB",
+    "termsContent": "### 1. Master Service Terms\nBy accessing aibangla.com.bd or any of our sub-domains (voice.aibangla.com.bd, pos.aibangla.com.bd, apps.aibangla.com.bd, llm.aibangla.com.bd), you agree to be bound by these terms. Our software solutions and API endpoints are provided for lawful enterprise and retail usage.\n\n### 2. SaaS Subscriptions & API Quotas\nSubscription plans for Smart POS AI and Voice AI automated calling agents are billed monthly or annually as per your SLA agreement. Overuse beyond included API quotas will be calculated based on standard consumption tiers.\n\n### 3. Return & Refund Policy\n**3.1 Consulting & Custom AI Training:** Milestone-based custom software development and model fine-tuning contracts are non-refundable once engineering work has commenced as defined in the signed Statement of Work (SOW).\n**3.2 SaaS Subscriptions:** You may cancel SaaS subscriptions at any time. Unused prepaid days for current active billing cycles can be refunded within 7 business days of request if service uptime falls below 99.0%.\n\n### 4. Intellectual Property\nAi Bangla retains proprietary rights over core Bangla LLM weights, speech synthesizer architectures, and underlying algorithms, unless explicitly transferred under custom enterprise white-label licenses.\n\n### 5. Service Inquiries & Support\nFor refund inquiries or agreement modifications, contact legal@aibangla.com.bd or speak directly with your account representative.",
+    "subdomainSectionTitle": "Sub-domain Platforms & Specialized AI Portals",
+    "termsEffectiveDate": "Effective Date: August 2026 • Ai Bangla (aibangla.com.bd)",
+    "scheduleBadge": "DIRECT CALENDAR CONSULTATION",
+    "visionDescription": "Ai Bangla is building custom neural speech synthesizers, conversational voice bots, intelligent retail POS systems, and specialized Bangla LLM architectures to accelerate enterprise digital transformation across Bangladesh.",
+    "siteLogoUrl": "",
+    "scheduleTitle": "Schedule an AI Strategy Meeting",
+    "privacyContent": "### 1. Introduction & Overview\nAi Bangla (“Company”, “we”, “our”, or “us”) respects your privacy and is committed to protecting the personal and operational data collected across our central website (aibangla.com.bd) and specialized sub-domain platforms (voice.aibangla.com.bd, pos.aibangla.com.bd, apps.aibangla.com.bd, llm.aibangla.com.bd).\n\n### 2. Voice AI & Audio Data Privacy\nWhen using our Voice AI services or telephony automation channels, audio streams and speech fragments processed through our Bengali ASR (Automatic Speech Recognition) and TTS engines are transmitted via secure TLS/SSL protocols. We adhere to zero-data-retention options for enterprise clients upon request.\n\n### 3. Data Usage & Confidentiality\nWe process personal information (names, emails, phone numbers) solely for providing services, responding to inquiries, scheduling consultations, and delivering POS/ERP reporting. We do not sell or monetize client data to third parties under any circumstances.\n\n### 4. Compliance & Data Sovereignty\nOur proprietary model training and data hosting adhere to national cybersecurity regulations in Bangladesh. On-premise enterprise deployments maintain localized database boundaries.\n\n### 5. Contact Our Data Officer\nIf you have any questions regarding this Privacy Policy, please email us at privacy@aibangla.com.bd or visit our Dhaka headquarters.",
+    "footerAddress": "Chandpur - 3600, Bangladesh",
+    "brandName": "Ai Bangla",
+    "visionPillar3Desc": "Automated inventory forecasting, voice-directed billing, and fraud prevention for retail superstores, pharmacies, and enterprise distributors.",
+    "heroSecondaryBtnText": "Book a Live Demo",
+    "siteTitle": "Ai Bangla - Sovereign AI Infrastructure & Enterprise Ecosystem",
+    "servicesBadge": "CORE SERVICES & SUB-DOMAIN ECOSYSTEM",
+    "allowPhysicalMeeting": false,
+    "liveAiTitle": "Experience Ai Bangla Core Live",
+    "badgeText": "Pioneering AI Ecosystem in Bangladesh",
+    "servicesTitle": "Specialized AI Solutions for Bangladesh Enterprises",
+    "heroSubtitle": "Custom AI Development, Proprietary Bangla LLM Models, Voice AI Automation & Enterprise Solutions.",
+    "headerCtaText": "Book AI Consultation",
+    "heroTitle": "Pioneering Artificial Intelligence for Bangladesh & Beyond",
+    "stats": {
+      "uptimeLabel": "Uptime & Reliability",
+      "apiRequestsLabel": "Monthly API Invocations",
+      "voiceModelsLabel": "In-House Speech Synthesizers",
+      "voiceModels": "5+ Native Models",
+      "apiRequests": "10M+ Monthly API Invocations",
+      "projectsCompletedLabel": "Successful Enterprise Deploys",
+      "projectsCompleted": "100+ Enterprise Deployments",
+      "uptime": "99.9%"
+    },
+    "visionPillar3Title": "Smart AI POS & Retail Systems",
+    "visionPillar2Desc": "Real-time bidirectional Bengali speech recognition (ASR) and expressive neural text-to-speech (TTS) integrated with PBX/SIP phone gateways.",
+    "scheduleSubtitle": "Book a live 1-on-1 consultation session with our senior AI engineers to discuss custom voice bots, POS automation, custom software apps, and Bangla LLM fine-tuning.",
+    "googleCalendarEmail": "contact@aibangla.com.bd",
+    "liveAiBadge": "INTERACTIVE LIVE DEMO",
+    "liveAiSubtitle": "Test our conversational AI engine directly on this widget in Bengali or English.",
+    "visionStat2Number": "<200ms",
+    "servicesSubtitle": "Ai Bangla powers specialized autonomous services accessible via dedicated sub-domains or integrable directly into your enterprise software.",
+    "projectsSectionTitle": "Deploys & Enterprise Projects",
+    "visionStat1Label": "Bangla Dataset Training",
+    "visionStat1Number": "100% Native",
+    "footerDescription": "Bangladesh’s premier artificial intelligence solution provider & software hive company. Central ecosystem platform powering voice automation, smart POS, and Bangla LLM models.",
+    "termsTitle": "Service Agreement & Return/Refund Policy",
+    "visionPillar2Title": "Voice AI & Auto Call Environment",
+    "brandBadge": "BD HUB",
+    "privacyLastUpdated": "Last Updated: August 2026 • Ai Bangla (aibangla.com.bd)",
+    "visionTitle": "Empowering Bangladesh with Sovereignty in AI Technology",
+    "visionBadgeText": "Sovereign AI Infrastructure"
+  },
+  "subdomains": [
+    {
+      "description": "Autonomous Bangla & English AI Voice Agents for customer support, automated outbound calling, and IVR workflows.",
+      "category": "Voice Automation",
+      "badge": "LIVE SYSTEM",
+      "active": true,
+      "name": "Voice AI Portal",
+      "iconName": "Mic",
+      "id": "sub-1",
+      "subdomainUrl": "https://voice.aibangla.com.bd"
+    },
+    {
+      "iconName": "ShoppingCart",
+      "name": "Smart POS AI",
+      "description": "AI-driven inventory forecasting, automated billing, voice-commanded sales registers, and predictive analytics for retail.",
+      "id": "sub-2",
+      "active": true,
+      "badge": "POPULAR",
+      "subdomainUrl": "https://pos.aibangla.com.bd",
+      "category": "Retail & ERP"
+    },
+    {
+      "badge": "ENTERPRISE",
+      "subdomainUrl": "https://apps.aibangla.com.bd",
+      "description": "Bespoke AI web and mobile software tailored for financial institutions, healthcare providers, and logistics platforms.",
+      "id": "sub-3",
+      "iconName": "Smartphone",
+      "category": "Enterprise Software",
+      "name": "Custom AI Apps",
+      "active": true
+    },
+    {
+      "badge": "PROPRIETARY",
+      "description": "In-house trained specialized Bangla Large Language Model fine-tuned on native legal, business, and conversational datasets.",
+      "category": "Bangla Generative AI",
+      "active": true,
+      "iconName": "BrainCircuit",
+      "subdomainUrl": "https://llm.aibangla.com.bd",
+      "name": "Ai Bangla Core LLM",
+      "id": "sub-4"
+    }
+  ],
+  "projects": [
+    {
+      "techStack": [
+        "Bangla TTS",
+        "FastAPI",
+        "PyTorch",
+        "WebSockets",
+        "Asterisk"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1589254065878-42c9da997008?auto=format&fit=crop&w=800&q=80",
+      "externalUrl": "https://voice.aibangla.com.bd",
+      "description": "Natural Bangla text-to-speech and speech-to-text voice engine for automated customer phone lines with real-time emotion handling.",
+      "featured": true,
+      "category": "Voice AI",
+      "title": "Bangla Neural Voice Agent (Kotha AI)",
+      "id": "proj-1"
+    },
+    {
+      "featured": true,
+      "techStack": [
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "TensorFlow.js",
+        "Thermal Print API"
+      ],
+      "category": "POS System",
+      "description": "Intelligent billing and voice-search inventory management system with automatic daily demand prediction for superstores.",
+      "externalUrl": "https://pos.aibangla.com.bd",
+      "title": "AI Smart Retail POS Suite",
+      "imageUrl": "https://images.unsplash.com/photo-1556742049-0a670f4a4591?auto=format&fit=crop&w=800&q=80",
+      "id": "proj-2"
+    },
+    {
+      "id": "proj-3",
+      "featured": true,
+      "category": "Custom LLM",
+      "techStack": [
+        "PyTorch",
+        "Transformers",
+        "vLLM",
+        "CUDA",
+        "Python"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80",
+      "title": "Bangla Enterprise Core LLM v2",
+      "externalUrl": "https://llm.aibangla.com.bd",
+      "description": "Pre-trained 7B parameter Bangla foundation model customized for enterprise document extraction and conversational assistants."
+    },
+    {
+      "featured": true,
+      "id": "proj-4",
+      "category": "Mobile Apps",
+      "title": "AI Banking Assist Mobile App",
+      "techStack": [
+        "React Native",
+        "Voice Biometrics",
+        "GraphQL",
+        "Node.js"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
+      "description": "Voice-controlled mobile banking application with instant Bengali voice authentication and AI fraud anomaly detection.",
+      "externalUrl": "https://apps.aibangla.com.bd"
+    },
+    {
+      "imageUrl": "https://images.unsplash.com/photo-1534536281715-e28d76689b4d?auto=format&fit=crop&w=800&q=80",
+      "description": "High-throughput outbound calling bot capable of handling 10,000+ simultaneous calls for emergency alerts and feedback collection.",
+      "title": "Automated Call Center Dispatcher",
+      "externalUrl": "https://voice.aibangla.com.bd",
+      "techStack": [
+        "Twilio / SIP",
+        "Bangla ASR",
+        "Node.js",
+        "Redis"
+      ],
+      "category": "Voice AI",
+      "id": "proj-5",
+      "featured": false
+    },
+    {
+      "techStack": [
+        "React",
+        "Express",
+        "Tailwind CSS",
+        "SQLite"
+      ],
+      "featured": false,
+      "id": "proj-6",
+      "category": "POS System",
+      "externalUrl": "https://pos.aibangla.com.bd",
+      "description": "AI-based expiry tracking and automatic supplier order generator for pharmaceutical distributors in Bangladesh.",
+      "imageUrl": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80",
+      "title": "Smart Pharmacy Inventory POS"
+    }
+  ],
+  "bookings": [
+    {
+      "companyName": "FinTech Bangladesh Ltd.",
+      "durationMinutes": 45,
+      "topic": "Custom AI Software & Web/App Development",
+      "timeSlot": "11:00 AM - 12:00 PM",
+      "whatsapp": "+8801711223344",
+      "email": "tanvir@fintechbd.com",
+      "date": "2026-08-20",
+      "customRequirements": "Interested in implementing Bangla ASR and Voice bot for 50k monthly active calls and custom admin web dashboard.",
+      "meetingType": "virtual",
+      "createdAt": "2026-08-11T10:30:00Z",
+      "phone": "+8801711223344",
+      "id": "book-101",
+      "notes": "Interested in implementing Bangla ASR and Voice bot for 50k monthly active calls.",
+      "status": "Approved",
+      "clientName": "Tanvir Hossain",
+      "googleMeetLink": "https://meet.google.com/aib-meet-101"
+    },
+    {
+      "createdAt": "2026-08-12T04:15:00Z",
+      "clientName": "Nusrat Jahan",
+      "whatsapp": "+8801819876543",
+      "timeSlot": "03:00 PM - 04:00 PM",
+      "meetingType": "virtual",
+      "email": "nusrat@retailchain.com.bd",
+      "companyName": "Apex Retail Solutions",
+      "topic": "Smart POS & Retail Management",
+      "status": "Pending",
+      "date": "2026-08-22",
+      "id": "book-102",
+      "googleMeetLink": "https://meet.google.com/aib-meet-102",
+      "notes": "Need demo for offline POS voice commands and sales forecasting.",
+      "customRequirements": "Need demo for offline POS voice commands and sales forecasting integration with custom ERP.",
+      "phone": "+8801819876543"
+    }
+  ],
+  "leads": [
+    {
+      "subject": "Enterprise LLM Training Enquiry",
+      "email": "rahim@techcorp.bd",
+      "createdAt": "2026-08-10T14:20:00Z",
+      "name": "Rahim Ahmed",
+      "id": "lead-1",
+      "message": "We want to fine-tune a private Bangla LLM on our internal legal compliance documents. Please contact us.",
+      "phone": "+8801912345678"
+    }
+  ],
+  "reviews": [
+    {
+      "clientName": "Tanvir Hossain",
+      "companyName": "FinTech Bangladesh Ltd.",
+      "verifiedMeeting": true,
+      "approved": true,
+      "id": "rev-1",
+      "topic": "Custom AI Software & Web Development",
+      "date": "2026-08-12",
+      "comment": "Ai Bangla provided exceptional technical consultation for our automated Voice AI and web portal. Their team mapped out the entire architecture flawlessly.",
+      "rating": 5
+    },
+    {
+      "rating": 5,
+      "topic": "Smart POS & Retail Automation",
+      "approved": true,
+      "clientName": "Nusrat Jahan",
+      "companyName": "Apex Retail Solutions",
+      "date": "2026-08-11",
+      "verifiedMeeting": true,
+      "comment": "The Google Meet consultation was crisp and clear. They demonstrated live Smart POS voice search capabilities that will transform our inventory management.",
+      "id": "rev-2"
+    },
+    {
+      "companyName": "Bengal Superstores PLC",
+      "clientName": "Mahbub Alam",
+      "comment": "Ai Bangla’s Smart POS automated our barcode inventory and daily stock predictions across 12 outlets. Managing supermarket operations is now smooth and fast!",
+      "rating": 5,
+      "date": "2026-08-10",
+      "verifiedMeeting": true,
+      "approved": true,
+      "id": "rev-3",
+      "topic": "Smart POS & Inventory AI"
+    },
+    {
+      "approved": true,
+      "companyName": "ShopUp Logistics",
+      "id": "rev-4",
+      "topic": "Voice AI & Outbound Auto Calling",
+      "date": "2026-08-09",
+      "comment": "The Bangla Voice AI calling agent drastically reduced our delivery confirmation call times. Natural sounding Bengali dialect and sub-second speech processing!",
+      "rating": 5,
+      "clientName": "Farhan Chowdhury",
+      "verifiedMeeting": true
+    },
+    {
+      "clientName": "Dr. Sharmin Akter",
+      "date": "2026-08-08",
+      "approved": true,
+      "comment": "Outstanding HIPAA-compliant web app development! Their team integrated Bengali voice prompts for patient registration that simplified front-desk triage.",
+      "id": "rev-5",
+      "topic": "Custom Healthcare AI App",
+      "rating": 5,
+      "companyName": "Care Medical Hospital",
+      "verifiedMeeting": true
+    },
+    {
+      "approved": true,
+      "id": "rev-6",
+      "date": "2026-08-07",
+      "rating": 5,
+      "verifiedMeeting": true,
+      "topic": "Custom Bangla LLM Fine-Tuning",
+      "comment": "The consultation regarding Bengali LLM model fine-tuning gave us clear technical roadmap. The engineering leadership at Ai Bangla is truly world-class.",
+      "companyName": "AgroSmart BD",
+      "clientName": "Sajjad Hossain"
+    },
+    {
+      "date": "2026-08-06",
+      "rating": 5,
+      "topic": "Voice Bot & PBX Integration",
+      "id": "rev-7",
+      "clientName": "Rashed Khan",
+      "approved": true,
+      "comment": "Automated 20,000+ customer phone calls per day with human-like Bengali speech synthesis. Extremely reliable system with 99.9% uptime!",
+      "companyName": "Standard Express Courier",
+      "verifiedMeeting": true
+    },
+    {
+      "id": "rev-8",
+      "comment": "Ai Bangla is building sovereign AI technology for Bangladesh. Their deep-tech expertise in voice biometrics and natural language processing is groundbreaking.",
+      "clientName": "Engineers Team",
+      "date": "2026-08-05",
+      "approved": true,
+      "topic": "Sovereign AI Infrastructure",
+      "rating": 5,
+      "verifiedMeeting": true,
+      "companyName": "Dhaka AI Labs"
+    }
+  ],
+  "partners": [
+    {
+      "name": "FinTech Bangladesh Ltd.",
+      "logoUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80",
+      "active": true,
+      "websiteUrl": "https://fintechbd.com",
+      "industry": "Financial Technology",
+      "id": "part-1"
+    },
+    {
+      "name": "Apex Retail Solutions",
+      "active": true,
+      "logoUrl": "https://images.unsplash.com/photo-1556742049-0a670f4a4591?auto=format&fit=crop&w=200&q=80",
+      "industry": "Superstore & Retail POS",
+      "websiteUrl": "https://apexretail.bd",
+      "id": "part-2"
+    },
+    {
+      "industry": "Hypermarket Chain",
+      "name": "Bengal Superstores PLC",
+      "id": "part-3",
+      "websiteUrl": "https://bengalsuperstores.com",
+      "active": true,
+      "logoUrl": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=200&q=80"
+    },
+    {
+      "id": "part-4",
+      "logoUrl": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=200&q=80",
+      "active": true,
+      "industry": "Supply Chain & E-commerce",
+      "websiteUrl": "https://shopup.com.bd",
+      "name": "ShopUp Logistics"
+    },
+    {
+      "id": "part-5",
+      "industry": "Healthcare Tech",
+      "websiteUrl": "https://caremedical.bd",
+      "logoUrl": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+      "name": "Care Medical Hospital",
+      "active": true
+    },
+    {
+      "industry": "Agri-Tech Solutions",
+      "websiteUrl": "https://agrosmart.com.bd",
+      "name": "AgroSmart BD",
+      "id": "part-6",
+      "active": true,
+      "logoUrl": "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=200&q=80"
+    },
+    {
+      "logoUrl": "https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?auto=format&fit=crop&w=200&q=80",
+      "websiteUrl": "https://standardexpress.bd",
+      "active": true,
+      "name": "Standard Express Courier",
+      "id": "part-7",
+      "industry": "Express Logistics"
+    },
+    {
+      "active": true,
+      "name": "Dhaka AI Labs",
+      "industry": "AI Research Institute",
+      "logoUrl": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=200&q=80",
+      "websiteUrl": "https://dhakaailabs.org",
+      "id": "part-8"
+    }
+  ],
+  "smtpConfig": {
+    "fromName": "Ai Bangla",
+    "pass": "Hm1oo61994$",
+    "status": "configured",
+    "secure": true,
+    "user": "contact@aibangla.com.bd",
+    "host": "smtp.hostinger.com",
+    "port": 465
+  },
+  "googleConnectState": {
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar",
+      "https://www.googleapis.com/auth/calendar.events"
+    ],
+    "email": "",
+    "connectedAt": null,
+    "connected": false
+  },
+  "adminAuth": {
+    "updatedAt": "2026-11-01T13:22:08.625Z",
+    "password": "AiBanglaAdmin#2026",
+    "username": "admin"
+  }
+}

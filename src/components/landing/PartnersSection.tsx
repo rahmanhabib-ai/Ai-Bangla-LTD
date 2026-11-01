@@ -25,16 +25,16 @@ export function PartnersSection() {
   if (partners.length === 0) return null;
 
   return (
-    <section id="partners" className="py-16 bg-[#050914] border-t border-slate-800/80 relative overflow-hidden">
+    <section id="partners" className="py-12 sm:py-16 bg-[#050914] border-t border-slate-800/80 relative overflow-hidden">
       {/* Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-32 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-8 text-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-400 text-xs font-semibold tracking-wide uppercase mb-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-6 sm:mb-8 text-center">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-400 text-xs font-semibold tracking-wide uppercase mb-2 sm:mb-3">
           <Handshake className="w-3.5 h-3.5 text-purple-400" />
           Our Enterprise Partners & Ecosystem Collaborators
         </div>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-tight">
           Trusted By Leading Enterprises & Startups in Bangladesh
         </h2>
         <p className="mt-2 text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">
@@ -45,18 +45,18 @@ export function PartnersSection() {
       {/* Auto-Scrolling Infinite Marquee (Scrolling to the LEFT) */}
       <div className="relative w-full overflow-hidden py-4">
         {/* Side Fade Gradients */}
-        <div className="absolute top-0 bottom-0 left-0 w-24 z-10 bg-gradient-to-r from-[#050914] to-transparent pointer-events-none" />
-        <div className="absolute top-0 bottom-0 right-0 w-24 z-10 bg-gradient-to-l from-[#050914] to-transparent pointer-events-none" />
+        <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-24 z-10 bg-gradient-to-r from-[#050914] to-transparent pointer-events-none" />
+        <div className="absolute top-0 bottom-0 right-0 w-12 sm:w-24 z-10 bg-gradient-to-l from-[#050914] to-transparent pointer-events-none" />
 
         {/* Marquee Track (Scrolling LEFT - Counter Direction to Reviews) */}
-        <div className="animate-marquee-left gap-6">
+        <div className="animate-marquee-left gap-4 sm:gap-6">
           {[...partners, ...partners, ...partners].map((partner, index) => (
             <a
               key={`${partner.id}-${index}`}
               href={partner.websiteUrl || '#'}
               target={partner.websiteUrl ? '_blank' : '_self'}
               rel="noopener noreferrer"
-              className="w-[240px] sm:w-[270px] shrink-0 bg-slate-900/60 hover:bg-slate-900/90 border border-slate-800/80 hover:border-purple-500/50 rounded-2xl p-4 transition-all duration-300 flex items-center gap-4 group shadow-md hover:shadow-purple-500/10 cursor-pointer"
+              className="w-[210px] sm:w-[250px] md:w-[270px] shrink-0 bg-slate-900/60 hover:bg-slate-900/90 border border-slate-800/80 hover:border-purple-500/50 rounded-2xl p-3.5 sm:p-4 transition-all duration-300 flex items-center gap-3 sm:gap-4 group shadow-md hover:shadow-purple-500/10 cursor-pointer"
             >
               <div className="w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-700/60 overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 {partner.logoUrl ? (
