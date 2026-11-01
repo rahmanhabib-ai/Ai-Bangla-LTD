@@ -5,33 +5,150 @@
       "description": "Stores user Google OAuth tokens and connection state for Workspace, Tasks, and Calendar APIs",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string"
-        },
-        "email": {
-          "type": "string"
-        },
-        "displayName": {
-          "type": "string"
-        },
-        "photoURL": {
-          "type": "string"
-        },
-        "accessToken": {
-          "type": "string"
-        },
-        "connectedAt": {
-          "type": "string"
-        },
-        "scopes": {
-          "type": "array"
-        }
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "accessToken": { "type": "string" },
+        "connectedAt": { "type": "string" },
+        "scopes": { "type": "array" }
       },
-      "required": [
-        "uid",
-        "email",
-        "accessToken"
-      ]
+      "required": ["uid", "email", "accessToken"]
+    },
+    "HomepageContent": {
+      "title": "Homepage Content & Settings",
+      "description": "Global website copy, metadata, contact info, and brand settings",
+      "type": "object",
+      "properties": {
+        "heroBadge": { "type": "string" },
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "primaryCtaText": { "type": "string" },
+        "secondaryCtaText": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "officeAddress": { "type": "string" },
+        "statClients": { "type": "string" },
+        "statSatisfaction": { "type": "string" },
+        "statUptime": { "type": "string" },
+        "statResponseTime": { "type": "string" },
+        "metaTitle": { "type": "string" },
+        "metaDescription": { "type": "string" }
+      },
+      "required": ["heroTitle", "contactEmail"]
+    },
+    "SubdomainItem": {
+      "title": "Subdomain Ecosystem Item",
+      "description": "Subdomain module routing and status for Ai Bangla ecosystem",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subdomain": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" },
+        "status": { "type": "string" },
+        "targetUrl": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "name", "subdomain"]
+    },
+    "ProjectItem": {
+      "title": "Portfolio Showcase Project",
+      "description": "AI engineering project showcase item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "techStack": { "type": "array" },
+        "externalUrl": { "type": "string" },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["id", "title"]
+    },
+    "BookingItem": {
+      "title": "Client Consultation Booking",
+      "description": "Consultation meeting booked by prospective client or enterprise",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clientName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "companyName": { "type": "string" },
+        "topic": { "type": "string" },
+        "meetingType": { "type": "string" },
+        "customRequirements": { "type": "string" },
+        "googleMeetLink": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "date": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "clientName", "email", "date", "timeSlot"]
+    },
+    "ContactLead": {
+      "title": "Client Contact Lead",
+      "description": "Inbound inquiry submitted via the website contact form",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "message"]
+    },
+    "ClientReview": {
+      "title": "Client Review & Testimonial",
+      "description": "Feedback and rating from a verified client or consultation participant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "bookingId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "companyName": { "type": "string" },
+        "topic": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "date": { "type": "string" },
+        "approved": { "type": "boolean" },
+        "verifiedMeeting": { "type": "boolean" }
+      },
+      "required": ["id", "clientName", "rating", "comment"]
+    },
+    "PartnerItem": {
+      "title": "Enterprise Partner",
+      "description": "Strategic industry partner organization",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "industry": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name"]
+    },
+    "SystemConfiguration": {
+      "title": "System Configuration & Integration Settings",
+      "description": "Global backend settings, SMTP credentials and connection status",
+      "type": "object",
+      "properties": {
+        "smtpConfig": { "type": "object" },
+        "googleConnectState": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      }
     }
   },
   "firestore": {
@@ -46,6 +163,54 @@
         "$ref": "#/entities/UserGoogleIntegration"
       },
       "description": "Global active integration token status"
+    },
+    "/content/{docId}": {
+      "schema": {
+        "$ref": "#/entities/HomepageContent"
+      },
+      "description": "Website homepage and landing content"
+    },
+    "/subdomains/{subdomainId}": {
+      "schema": {
+        "$ref": "#/entities/SubdomainItem"
+      },
+      "description": "Subdomain catalog and statuses"
+    },
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/ProjectItem"
+      },
+      "description": "Portfolio projects and case studies"
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/BookingItem"
+      },
+      "description": "Consultation booking requests and schedules"
+    },
+    "/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/ContactLead"
+      },
+      "description": "Inbound inquiry leads"
+    },
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/ClientReview"
+      },
+      "description": "Client reviews and ratings"
+    },
+    "/partners/{partnerId}": {
+      "schema": {
+        "$ref": "#/entities/PartnerItem"
+      },
+      "description": "Enterprise ecosystem partners"
+    },
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/SystemConfiguration"
+      },
+      "description": "System settings and configuration"
     }
   }
 }

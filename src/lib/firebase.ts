@@ -14,13 +14,28 @@ import {
   getDoc,
   deleteDoc,
   serverTimestamp,
+  getDocFromServer,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = (firebaseConfig as any).firestoreDatabaseId
+  ? getFirestore(app, (firebaseConfig as any).firestoreDatabaseId)
+  : getFirestore(app);
+
+// Test Firestore connection on client boot
+export async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.warn('Firebase connection notice:', error.message);
+    }
+  }
+}
+testConnection();
 
 // Configure Google OAuth Provider with Workspace Scopes (Tasks & Calendar)
 export const googleProvider = new GoogleAuthProvider();

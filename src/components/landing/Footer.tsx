@@ -1,4 +1,4 @@
-import { Cpu, MapPin, Mail, Phone, ShieldCheck } from 'lucide-react';
+import { Cpu, MapPin, Mail, Phone } from 'lucide-react';
 import { HomepageContent } from '@/types';
 import { AiVoiceBrandLogo } from '@/components/AiVoiceBrandLogo';
 
@@ -118,11 +118,6 @@ export function Footer({ setActiveTab, content }: FooterProps) {
               <li>
                 <button onClick={() => { setActiveTab('terms'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">
                   Terms & Refund Policy
-                </button>
-              </li>
-              <li>
-                <button onClick={() => { setActiveTab('admin'); window.scrollTo(0, 0); }} className="text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Admin Control Portal
                 </button>
               </li>
             </ul>

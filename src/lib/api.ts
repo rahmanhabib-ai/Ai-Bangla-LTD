@@ -279,4 +279,112 @@ export async function deletePartner(id: string): Promise<void> {
   await fetch(`/api/partners/${id}`, { method: 'DELETE' });
 }
 
+// Admin Authentication & Security
+const ADMIN_TOKEN_KEY = 'aibangla_admin_auth_token';
+
+export function getStoredAdminToken(): string | null {
+  try {
+    return localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAdminToken(token: string, remember: boolean = true): void {
+  try {
+    if (remember) {
+      localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    } else {
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    }
+  } catch (e) {
+    console.error('Failed to save admin token', e);
+  }
+}
+
+export function removeStoredAdminToken(): void {
+  try {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch (e) {
+    console.error('Failed to remove admin token', e);
+  }
+}
+
+export async function adminLogin(credentials: { username: string; password: string }): Promise<{
+  success: boolean;
+  token?: string;
+  username?: string;
+  error?: string;
+  remainingTries?: number;
+  remainingSeconds?: number;
+  locked?: boolean;
+}> {
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials),
+    });
+    const data = await res.json();
+    return data;
+  } catch {
+    return { success: false, error: 'সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি।' };
+  }
+}
+
+export async function adminVerifyToken(token: string): Promise<{ valid: boolean; username?: string }> {
+  try {
+    const res = await fetch('/api/admin/verify-token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ token }),
+    });
+    return await res.json();
+  } catch {
+    return { valid: false };
+  }
+}
+
+export async function adminLogout(token: string | null): Promise<void> {
+  try {
+    if (token) {
+      await fetch('/api/admin/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ token }),
+      });
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    removeStoredAdminToken();
+  }
+}
+
+export async function adminChangeCredentials(
+  token: string,
+  payload: { currentPassword: string; newUsername?: string; newPassword?: string }
+): Promise<{ success: boolean; message?: string; error?: string; username?: string }> {
+  try {
+    const res = await fetch('/api/admin/change-credentials', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    return await res.json();
+  } catch {
+    return { success: false, error: 'সার্ভার রেসপন্স দিতে ব্যর্থ হয়েছে।' };
+  }
+}
+
 

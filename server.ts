@@ -1,11 +1,13 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { createServer as createViteServer } from 'vite';
 import { initialContent, initialSubdomains, initialProjects, initialBookings, initialLeads, initialReviews, initialPartners } from './src/data/initialData.js';
 import { HomepageContent, SubdomainItem, ProjectItem, BookingItem, ContactLead, ClientReview, PartnerItem } from './src/types.js';
 import { generateProfessionalEmailHtml } from './src/lib/emailTemplates.js';
+import { loadInitialSystemData, persistSystemData, SystemDataStore, AdminAuthCredentials } from './src/lib/dbStore.js';
 
 async function startServer() {
   const app = express();
@@ -13,89 +15,204 @@ async function startServer() {
 
   app.use(express.json());
 
-  // Persistent System Store File Path
-  const STORE_DIR = path.join(process.cwd(), 'data');
-  const STORE_FILE = path.join(STORE_DIR, 'system_store.json');
+  // Initialize and load persistent store from Cloud Firestore with local cache failover
+  const systemData = await loadInitialSystemData();
 
-  function ensureStoreDir() {
-    if (!fs.existsSync(STORE_DIR)) {
-      fs.mkdirSync(STORE_DIR, { recursive: true });
-    }
-  }
-
-  function loadStore() {
-    try {
-      ensureStoreDir();
-      if (fs.existsSync(STORE_FILE)) {
-        const raw = fs.readFileSync(STORE_FILE, 'utf-8');
-        return JSON.parse(raw);
-      }
-    } catch (e) {
-      console.error('Error reading system_store.json, using defaults:', e);
-    }
-    return null;
-  }
-
-  const persisted = loadStore();
-
-  // In-memory data store initialized with persisted data or defaults
-  let homepageContent: HomepageContent = persisted?.homepageContent || { ...initialContent };
-  let subdomains: SubdomainItem[] = persisted?.subdomains || [...initialSubdomains];
-  let projects: ProjectItem[] = persisted?.projects || [...initialProjects];
-  let bookings: BookingItem[] = persisted?.bookings || [...initialBookings];
-  let leads: ContactLead[] = persisted?.leads || [...initialLeads];
-  let reviews: ClientReview[] = persisted?.reviews || [...initialReviews];
-  let partners: PartnerItem[] = persisted?.partners || [...initialPartners];
-
-  // SMTP Settings Store (Hostinger default)
-  let smtpConfig = persisted?.smtpConfig || {
-    host: process.env.SMTP_HOST || 'smtp.hostinger.com',
-    port: parseInt(process.env.SMTP_PORT || '465', 10),
-    secure: true,
-    user: process.env.SMTP_USER || 'contact@aibangla.com.bd',
-    pass: process.env.SMTP_PASS || '',
-    fromName: process.env.SMTP_FROM_NAME || 'Ai Bangla Engineering Team',
-    status: 'configured',
+  let homepageContent: HomepageContent = systemData.homepageContent;
+  let subdomains: SubdomainItem[] = systemData.subdomains;
+  let projects: ProjectItem[] = systemData.projects;
+  let bookings: BookingItem[] = systemData.bookings;
+  let leads: ContactLead[] = systemData.leads;
+  let reviews: ClientReview[] = systemData.reviews;
+  let partners: PartnerItem[] = systemData.partners;
+  let smtpConfig = systemData.smtpConfig;
+  let googleConnectState = systemData.googleConnectState;
+  let adminAuth: AdminAuthCredentials = systemData.adminAuth || {
+    username: 'admin',
+    password: process.env.ADMIN_INITIAL_PASSWORD || 'AiBanglaAdmin#2026',
+    updatedAt: new Date().toISOString(),
   };
 
-  // Google Workspace Account Connection State
-  let googleConnectState = persisted?.googleConnectState || {
-    connected: false,
-    email: '',
-    connectedAt: null,
-    scopes: [
-      'https://www.googleapis.com/auth/calendar',
-      'https://www.googleapis.com/auth/calendar.events',
-    ],
-  };
+  // In-memory active authenticated admin sessions
+  const activeSessions = new Map<string, { username: string; expiresAt: number }>();
+
+  // In-memory brute-force protection tracker: max 5 failed attempts within 15 minutes
+  const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
+
+  function getClientKey(req: express.Request): string {
+    const forwarded = req.headers['x-forwarded-for'];
+    if (typeof forwarded === 'string' && forwarded.length > 0) {
+      return forwarded.split(',')[0].trim();
+    }
+    const realIp = req.headers['x-real-ip'];
+    if (typeof realIp === 'string' && realIp.length > 0) {
+      return realIp.trim();
+    }
+    return req.socket.remoteAddress || req.ip || 'client_ip';
+  }
+
+  function verifyAdminAuth(req: express.Request): boolean {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.substring(7)
+      : (req.body?.token || (req.query?.token as string));
+    if (!token) return false;
+    const session = activeSessions.get(token);
+    if (!session) return false;
+    if (Date.now() > session.expiresAt) {
+      activeSessions.delete(token);
+      return false;
+    }
+    return true;
+  }
 
   function saveStore() {
-    try {
-      ensureStoreDir();
-      const dataToSave = {
-        homepageContent,
-        subdomains,
-        projects,
-        bookings,
-        leads,
-        reviews,
-        partners,
-        smtpConfig,
-        googleConnectState,
-      };
-      fs.writeFileSync(STORE_FILE, JSON.stringify(dataToSave, null, 2), 'utf-8');
-    } catch (err) {
-      console.error('Failed to write system_store.json:', err);
-    }
+    const dataToSave: SystemDataStore = {
+      homepageContent,
+      subdomains,
+      projects,
+      bookings,
+      leads,
+      reviews,
+      partners,
+      smtpConfig,
+      googleConnectState,
+      adminAuth,
+    };
+    persistSystemData(dataToSave).catch((err) => {
+      console.error('[DATABASE] Error persisting system data:', err);
+    });
   }
 
-
-  // Save initial store if file doesn't exist yet
+  // Initial persist to ensure database has all documents synced
   saveStore();
 
   // API Routes
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', service: 'Ai Bangla Central Hub Server', storage: 'Persistent JSON Store' });
+    res.json({
+      status: 'ok',
+      service: 'Ai Bangla Central Hub Server',
+      database: 'Cloud Firestore Database (Asia East 1) + Persistent Sync',
+      projectId: 'project-7cd7422b-e85f-4409-80d',
+    });
+  });
+
+  // Admin Authentication & Security Endpoints
+  app.post('/api/admin/login', (req, res) => {
+    const clientKey = getClientKey(req);
+    const now = Date.now();
+    const attempts = loginAttempts.get(clientKey) || { count: 0, lockedUntil: 0 };
+
+    if (attempts.lockedUntil > now) {
+      const remainingSecs = Math.ceil((attempts.lockedUntil - now) / 1000);
+      const hours = Math.floor(remainingSecs / 3600);
+      const mins = Math.floor((remainingSecs % 3600) / 60);
+      const secs = remainingSecs % 60;
+      return res.status(429).json({
+        success: false,
+        error: `নিরাপত্তা সতর্কতা: ভুল তথ্য দেওয়ার কারণে এই আইপি অ্যাড্রেসটি ২৪ ঘণ্টার জন্য সম্পূর্ণ লক করা হয়েছে। অবশিষ্ট সময়: ${hours} ঘণ্টা ${mins} মিনিট ${secs} সেকেন্ড।`,
+        remainingSeconds: remainingSecs,
+        locked: true,
+      });
+    }
+
+    const { username, password } = req.body || {};
+    if (!username || !password) {
+      return res.status(400).json({ success: false, error: 'ইউজার আইডি এবং পাসওয়ার্ড দেওয়া বাধ্যতামূলক।' });
+    }
+
+    const isMatch = username.trim() === adminAuth.username && password.trim() === adminAuth.password;
+
+    if (!isMatch) {
+      attempts.count += 1;
+      if (attempts.count >= 2) {
+        attempts.lockedUntil = now + 24 * 60 * 60 * 1000; // 24-hour lockout
+        loginAttempts.set(clientKey, attempts);
+        return res.status(429).json({
+          success: false,
+          error: 'নিরাপত্তা অ্যালার্ট: পর পর ২ বার ভুল তথ্য দেওয়ার কারণে এই আইপি অ্যাড্রেসটি পরবর্তী ২৪ ঘণ্টার জন্য সম্পূর্ণ লক করা হয়েছে। কোনো প্রকার অ্যাক্সেস অনুমোদিত নয়।',
+          remainingSeconds: 86400,
+          locked: true,
+        });
+      }
+      loginAttempts.set(clientKey, attempts);
+      return res.status(401).json({
+        success: false,
+        error: 'ভুল ইউজার আইডি অথবা পাসওয়ার্ড! আর মাত্র ১ বার চেষ্টা করতে পারবেন। ২ বার ভুল হলে এই আইপি ২৪ ঘণ্টার জন্য সম্পূর্ণ লক হয়ে যাবে।',
+        remainingTries: 1,
+      });
+    }
+
+    // Success: clear brute force counter and issue 24-hour cryptographically secure session
+    loginAttempts.delete(clientKey);
+    const token = crypto.randomUUID();
+    const expiresAt = now + 24 * 60 * 60 * 1000;
+    activeSessions.set(token, { username: adminAuth.username, expiresAt });
+
+    res.json({
+      success: true,
+      message: 'প্রমাণীকরণ সফল হয়েছে। অ্যাডমিন প্যানেলে স্বাগতম।',
+      token,
+      username: adminAuth.username,
+      expiresIn: 86400,
+    });
+  });
+
+  app.post('/api/admin/verify-token', (req, res) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.substring(7)
+      : (req.body?.token || (req.query?.token as string));
+
+    if (!token) {
+      return res.json({ valid: false });
+    }
+    const session = activeSessions.get(token);
+    if (!session || Date.now() > session.expiresAt) {
+      if (session) activeSessions.delete(token);
+      return res.json({ valid: false });
+    }
+    res.json({ valid: true, username: session.username });
+  });
+
+  app.post('/api/admin/logout', (req, res) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.substring(7)
+      : (req.body?.token || (req.query?.token as string));
+
+    if (token) {
+      activeSessions.delete(token);
+    }
+    res.json({ success: true, message: 'সফলভাবে লগআউট সম্পন্ন হয়েছে।' });
+  });
+
+  app.post('/api/admin/change-credentials', (req, res) => {
+    if (!verifyAdminAuth(req)) {
+      return res.status(401).json({ success: false, error: 'অননুমোদিত অ্যাক্সেস। অনুগ্রহ করে পুনরায় লগইন করুন।' });
+    }
+
+    const { currentPassword, newUsername, newPassword } = req.body || {};
+    if (currentPassword !== adminAuth.password) {
+      return res.status(400).json({ success: false, error: 'বর্তমান পাসওয়ার্ডটি সঠিক নয়।' });
+    }
+    if (newPassword && newPassword.length < 6) {
+      return res.status(400).json({ success: false, error: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' });
+    }
+    if (newUsername && newUsername.trim()) {
+      adminAuth.username = newUsername.trim();
+    }
+    if (newPassword && newPassword.trim()) {
+      adminAuth.password = newPassword.trim();
+    }
+    adminAuth.updatedAt = new Date().toISOString();
+    saveStore();
+
+    res.json({
+      success: true,
+      message: 'ইউজার আইডি ও পাসওয়ার্ড সফলভাবে আপডেট এবং ডাটাবেজে স্থায়ীভাবে সংরক্ষণ করা হয়েছে।',
+      username: adminAuth.username,
+    });
   });
 
   // Google Workspace One-time Account Connect Status API

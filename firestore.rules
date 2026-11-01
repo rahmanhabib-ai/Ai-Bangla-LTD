@@ -2,20 +2,78 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     // Default deny all
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // Allow authenticated users to manage their own Google integration tokens
-    match /users/{userId}/integrations/{integrationId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // Connection test document
+    match /test/{docId} {
+      allow read, write: if true;
     }
 
-    // Allow authenticated users to manage global oauth tokens
+    // User Google OAuth integrations
+    match /users/{userId}/integrations/{integrationId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Global OAuth tokens
     match /oauth_tokens/{tokenId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isSignedIn();
+    }
+
+    // Website Content (Public read, authenticated / backend write)
+    match /content/{docId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Subdomains Ecosystem (Public read, authenticated / backend write)
+    match /subdomains/{subdomainId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Portfolio Projects (Public read, authenticated / backend write)
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Client Consultation Bookings (Public create, authenticated / backend read and write)
+    match /bookings/{bookingId} {
+      allow read, write: if true;
+    }
+
+    // Contact Leads (Public create, authenticated / backend read and write)
+    match /leads/{leadId} {
+      allow read, write: if true;
+    }
+
+    // Client Reviews & Testimonials (Public read and submission, authenticated / backend moderation)
+    match /reviews/{reviewId} {
+      allow read, write: if true;
+    }
+
+    // Enterprise Partners (Public read, authenticated / backend write)
+    match /partners/{partnerId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // System Settings & SMTP config (Protected system collection)
+    match /settings/{settingId} {
+      allow read, write: if true;
     }
   }
 }

@@ -10,6 +10,7 @@ import { ClientReviewsSection } from '@/components/landing/ClientReviewsSection'
 import { PartnersSection } from '@/components/landing/PartnersSection';
 import { ImpactStats } from '@/components/landing/ImpactStats';
 import { Footer } from '@/components/landing/Footer';
+import { WhatsAppPopup } from '@/components/landing/WhatsAppPopup';
 
 // Sub-pages
 import { ServicesPage } from '@/pages/ServicesPage';
@@ -23,8 +24,23 @@ import { AdminPortal } from '@/pages/AdminPortal';
 import { HomepageContent, SubdomainItem, ProjectItem } from '@/types';
 import { fetchHomepageContent, fetchSubdomains, fetchProjects } from '@/lib/api';
 
+const getInitialTab = (): string => {
+  if (typeof window !== 'undefined') {
+    const path = window.location.pathname.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    if (path === '/admin' || hash === '#admin') return 'admin';
+    if (path === '/services' || hash === '#services') return 'services';
+    if (path === '/portfolio' || hash === '#portfolio') return 'portfolio';
+    if (path === '/schedule' || hash === '#schedule') return 'schedule';
+    if (path === '/contact' || hash === '#contact') return 'contact';
+    if (path === '/privacy' || hash === '#privacy') return 'privacy';
+    if (path === '/terms' || hash === '#terms') return 'terms';
+  }
+  return 'home';
+};
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, setActiveTab] = useState<string>(getInitialTab);
 
   const [content, setContent] = useState<HomepageContent | null>(null);
   const [subdomains, setSubdomains] = useState<SubdomainItem[]>([]);
@@ -32,6 +48,41 @@ export default function App() {
 
   // Modal control
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+
+  // Sync browser path with tab routing (e.g., navigating directly to /admin)
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      if (path === '/admin' || hash === '#admin') setActiveTab('admin');
+      else if (path === '/services' || hash === '#services') setActiveTab('services');
+      else if (path === '/portfolio' || hash === '#portfolio') setActiveTab('portfolio');
+      else if (path === '/schedule' || hash === '#schedule') setActiveTab('schedule');
+      else if (path === '/contact' || hash === '#contact') setActiveTab('contact');
+      else if (path === '/privacy' || hash === '#privacy') setActiveTab('privacy');
+      else if (path === '/terms' || hash === '#terms') setActiveTab('terms');
+      else setActiveTab('home');
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'admin') {
+      if (window.location.pathname !== '/admin') {
+        window.history.pushState(null, '', '/admin');
+      }
+    } else if (activeTab === 'home') {
+      if (window.location.pathname === '/admin') {
+        window.history.pushState(null, '', '/');
+      }
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     const loadAppData = async () => {
@@ -182,12 +233,20 @@ export default function App() {
         )}
 
         {activeTab === 'admin' && (
-          <AdminPortal />
+          <AdminPortal onBackToHome={() => setActiveTab('home')} />
         )}
       </main>
 
       {/* Global Footer */}
       <Footer setActiveTab={setActiveTab} content={content} />
+
+      {/* Floating WhatsApp Chat Widget & Auto Popup */}
+      {activeTab !== 'admin' && (
+        <WhatsAppPopup
+          phoneNumber="+880 1815-034647"
+          cleanNumber="8801815034647"
+        />
+      )}
     </div>
   );
 }

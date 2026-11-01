@@ -29,7 +29,13 @@ import {
   Quote,
   Handshake,
   Building2,
-  Eye
+  Eye,
+  EyeOff,
+  Lock,
+  Key,
+  LogOut,
+  User,
+  ArrowLeft
 } from 'lucide-react';
 import { AiVoiceBrandLogo } from '@/components/AiVoiceBrandLogo';
 import { 
@@ -69,7 +75,14 @@ import {
   fetchPartners,
   createPartner,
   updatePartner,
-  deletePartner
+  deletePartner,
+  adminLogin,
+  adminVerifyToken,
+  adminLogout,
+  adminChangeCredentials,
+  getStoredAdminToken,
+  setStoredAdminToken,
+  removeStoredAdminToken
 } from '@/lib/api';
 
 import { generateProfessionalEmailHtml, CustomEmailBranding } from '@/lib/emailTemplates';
@@ -81,8 +94,39 @@ import {
   getGoogleAccessToken 
 } from '@/lib/firebase';
 
-export function AdminPortal() {
-  const [activeTab, setActiveTab] = useState<'content' | 'subdomains' | 'projects' | 'bookings' | 'leads' | 'reviews' | 'partners' | 'email_center'>('bookings');
+interface AdminPortalProps {
+  onBackToHome?: () => void;
+}
+
+export function AdminPortal({ onBackToHome }: AdminPortalProps) {
+  // Authentication & Security Gate State
+  const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'unauthenticated'>('checking');
+  const [adminUsername, setAdminUsername] = useState<string>('admin');
+  const [authToken, setAuthToken] = useState<string | null>(null);
+
+  // Login form state
+  const [loginUserId, setLoginUserId] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
+  // Change Credentials / Security Modal
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
+  const [secCurrentPassword, setSecCurrentPassword] = useState('');
+  const [secNewUsername, setSecNewUsername] = useState('');
+  const [secNewPassword, setSecNewPassword] = useState('');
+  const [secConfirmPassword, setSecConfirmPassword] = useState('');
+  const [secSaving, setSecSaving] = useState(false);
+  const [secError, setSecError] = useState<string | null>(null);
+  const [secSuccess, setSecSuccess] = useState<string | null>(null);
+  const [secShowCurrent, setSecShowCurrent] = useState(false);
+  const [secShowNew, setSecShowNew] = useState(false);
+  const [secShowConfirm, setSecShowConfirm] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<'content' | 'subdomains' | 'projects' | 'bookings' | 'leads' | 'reviews' | 'partners' | 'email_center' | 'admin_profile'>('bookings');
 
   // Local state
   const [content, setContent] = useState<HomepageContent | null>(null);
@@ -344,12 +388,45 @@ export function AdminPortal() {
     }
   };
 
+  // Countdown timer for brute-force security lockout
   useEffect(() => {
-    loadData();
+    if (lockoutSeconds <= 0) return;
+    const interval = setInterval(() => {
+      setLockoutSeconds(prev => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lockoutSeconds]);
+
+  // Initial authentication gate verification
+  useEffect(() => {
+    const checkAdminSession = async () => {
+      const token = getStoredAdminToken();
+      if (!token) {
+        setAuthStatus('unauthenticated');
+        return;
+      }
+      try {
+        const verifyRes = await adminVerifyToken(token);
+        if (verifyRes.valid) {
+          setAuthToken(token);
+          setAdminUsername(verifyRes.username || 'admin');
+          setAuthStatus('authenticated');
+          loadData();
+        } else {
+          removeStoredAdminToken();
+          setAuthStatus('unauthenticated');
+        }
+      } catch {
+        removeStoredAdminToken();
+        setAuthStatus('unauthenticated');
+      }
+    };
+
+    checkAdminSession();
 
     // Subscribe to Firebase auth state changes to persist connection across page reloads
     const unsubscribe = subscribeToAuthChanges(
-      (user, token) => {
+      (user) => {
         if (user && user.email) {
           setGoogleState({
             connected: true,
@@ -365,6 +442,147 @@ export function AdminPortal() {
 
     return () => unsubscribe();
   }, []);
+
+  // IP Lockout countdown timer
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const interval = setInterval(() => {
+      setLockoutSeconds((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lockoutSeconds]);
+
+  const formatLockoutTime = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hours > 0) {
+      return `${hours} ঘণ্টা ${mins} মিনিট ${secs} সেকেন্ড`;
+    }
+    return `${mins} মিনিট ${secs} সেকেন্ড`;
+  };
+
+  const handleAdminLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+
+    if (!loginUserId.trim()) {
+      setLoginError('দয়া করে আপনার ইউজার আইডি প্রদান করুন।');
+      return;
+    }
+    if (!loginPassword) {
+      setLoginError('দয়া করে আপনার পাসওয়ার্ড প্রদান করুন।');
+      return;
+    }
+
+    setLoginLoading(true);
+    try {
+      const res = await adminLogin({
+        username: loginUserId.trim(),
+        password: loginPassword,
+      });
+
+      if (res.success && res.token) {
+        setStoredAdminToken(res.token, rememberMe);
+        setAuthToken(res.token);
+        setAdminUsername(res.username || loginUserId.trim());
+        setAuthStatus('authenticated');
+        setLoginPassword('');
+        setLoginError(null);
+        setLockoutSeconds(0);
+        triggerNotify('🟢 প্রমাণীকরণ সফল! অ্যাডমিন প্যানেলে স্বাগতম।');
+        loadData();
+      } else {
+        setLoginError(res.error || 'ভুল ইউজার আইডি বা পাসওয়ার্ড!');
+        if (res.locked && res.remainingSeconds) {
+          setLockoutSeconds(res.remainingSeconds);
+        }
+      }
+    } catch {
+      setLoginError('সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি।');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleAdminLogout = async () => {
+    try {
+      if (authToken) {
+        await adminLogout(authToken);
+      }
+    } catch {
+      // ignore
+    }
+    removeStoredAdminToken();
+    setAuthToken(null);
+    setAuthStatus('unauthenticated');
+    setLoginPassword('');
+    triggerNotify('সফলভাবে অ্যাডমিন লগআউট সম্পন্ন হয়েছে।');
+    if (window.location.pathname === '/admin' || window.location.hash === '#admin') {
+      window.history.pushState(null, '', '/');
+    }
+    if (onBackToHome) {
+      onBackToHome();
+    }
+  };
+
+  const handleChangeCredentials = async (e: FormEvent) => {
+    e.preventDefault();
+    setSecError(null);
+    setSecSuccess(null);
+
+    if (!secCurrentPassword) {
+      setSecError('বর্তমান পাসওয়ার্ড প্রদান আবশ্যক।');
+      return;
+    }
+    if (secNewPassword && secNewPassword.length < 6) {
+      setSecError('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+      return;
+    }
+    if (secNewPassword && secNewPassword !== secConfirmPassword) {
+      setSecError('নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মিলছে না।');
+      return;
+    }
+
+    if (!authToken) {
+      setSecError('প্রমাণীকরণ সেশন মেয়াদোত্তীর্ণ। দয়া করে পুনরায় লগইন করুন।');
+      return;
+    }
+
+    setSecSaving(true);
+    try {
+      const res = await adminChangeCredentials(authToken, {
+        currentPassword: secCurrentPassword,
+        newUsername: secNewUsername.trim() || undefined,
+        newPassword: secNewPassword.trim() || undefined,
+      });
+
+      if (res.success) {
+        setSecSuccess(res.message || 'ক্রেডেনশিয়ালস সফলভাবে আপডেট ও ডাটাবেজে সেভ হয়েছে!');
+        if (res.username) setAdminUsername(res.username);
+        setSecCurrentPassword('');
+        setSecNewPassword('');
+        setSecConfirmPassword('');
+        triggerNotify('🟢 অ্যাডমিন সিকিউরিটি ক্রেডেনশিয়ালস সফলভাবে আপডেট হয়েছে!');
+        setTimeout(() => {
+          setShowSecurityModal(false);
+          setSecSuccess(null);
+        }, 2200);
+      } else {
+        setSecError(res.error || 'ক্রেডেনশিয়াল পরিবর্তন ব্যর্থ হয়েছে।');
+      }
+    } catch {
+      setSecError('সার্ভার এরর: তথ্য আপডেট করা যায়নি।');
+    } finally {
+      setSecSaving(false);
+    }
+  };
 
   const triggerNotify = (msg: string) => {
     setSavedMessage(msg);
@@ -964,12 +1182,177 @@ export function AdminPortal() {
     }
   };
 
+  // 1. Loading / Security Checking Screen
+  if (authStatus === 'checking') {
+    return (
+      <div className="pt-36 pb-24 min-h-screen bg-[#04060b] text-white flex flex-col items-center justify-center px-4">
+        <div className="p-8 rounded-3xl bg-[#090d16] border border-purple-500/30 max-w-md w-full text-center space-y-4 shadow-2xl">
+          <AiVoiceBrandLogo customLogoUrl={content?.siteLogoUrl} />
+          <div className="pt-4 flex justify-center">
+            <RefreshCw className="w-8 h-8 text-cyan-400 animate-spin" />
+          </div>
+          <h2 className="text-lg font-bold text-white tracking-wide">নিরাপত্তা যাচাইকরণ চলছে...</h2>
+          <p className="text-xs font-mono text-neutral-400">
+            Ai Bangla Sovereign Security Protocol - Validating session credentials
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Strict Authentication Gate Login Screen
+  if (authStatus === 'unauthenticated') {
+    return (
+      <div className="pt-28 pb-20 min-h-screen bg-[#04060b] text-white flex flex-col items-center justify-center px-4">
+        <div className="w-full max-w-md">
+          {/* Brand Header */}
+          <div className="text-center mb-8 space-y-3">
+            <div className="inline-block">
+              <AiVoiceBrandLogo customLogoUrl={content?.siteLogoUrl} />
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono">
+              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Sovereign Security Gateway</span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-white">
+              অ্যাডমিন সিকিউরিটি পোর্টাল
+            </h1>
+            <p className="text-xs text-neutral-400 max-w-sm mx-auto leading-relaxed">
+              এই সিস্টেমে প্রবেশের জন্য অনুমোদিত ইউজার আইডি ও মাস্টার পাসওয়ার্ড আবশ্যক। অননুমোদিত প্রবেশাধিকার কঠোরভাবে নিষিদ্ধ।
+            </p>
+          </div>
+
+          {/* Login Box */}
+          <div className="p-8 rounded-3xl bg-[#090d16] border border-purple-500/30 shadow-[0_0_50px_rgba(168,85,247,0.15)] backdrop-blur-xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500" />
+
+            {loginError && (
+              <div className="mb-6 p-4 rounded-2xl bg-red-950/80 border border-red-500/50 text-red-300 text-xs font-medium flex items-start gap-3">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="w-full">
+                  <p className="font-semibold leading-relaxed">{loginError}</p>
+                  {lockoutSeconds > 0 && (
+                    <div className="mt-2.5 p-2.5 rounded-xl bg-black/60 border border-red-500/30 font-mono text-[11px] text-red-300 flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 text-red-400 animate-pulse shrink-0" />
+                      <span>আইপি লকডাউন অবশিষ্ট সময়: <strong className="text-white">{formatLockoutTime(lockoutSeconds)}</strong></span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleAdminLogin} className="space-y-5">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2 font-mono flex items-center justify-between">
+                  <span>ইউজার আইডি (User ID)</span>
+                  <span className="text-[10px] text-neutral-500">Authorized Admin</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={loginUserId}
+                    onChange={(e) => setLoginUserId(e.target.value)}
+                    placeholder="admin"
+                    autoComplete="username"
+                    disabled={loginLoading || lockoutSeconds > 0}
+                    className="w-full px-4 py-3 pl-11 rounded-xl bg-black/60 border border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-sm transition-all font-mono disabled:opacity-50"
+                    required
+                  />
+                  <User className="w-4 h-4 text-neutral-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2 font-mono flex items-center justify-between">
+                  <span>লগইন পাসওয়ার্ড (Password)</span>
+                  <span className="text-[10px] text-neutral-500">Master Secret</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    autoComplete="current-password"
+                    disabled={loginLoading || lockoutSeconds > 0}
+                    className="w-full px-4 py-3 pl-11 pr-11 rounded-xl bg-black/60 border border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-sm transition-all font-mono disabled:opacity-50"
+                    required
+                  />
+                  <Lock className="w-4 h-4 text-neutral-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-xs font-mono text-neutral-400 pt-1">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="rounded border-white/20 bg-black/50 text-cyan-500 focus:ring-cyan-500"
+                  />
+                  <span>সেশন মনে রাখুন (Remember Session)</span>
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loginLoading || lockoutSeconds > 0}
+                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600 text-white font-bold text-sm shadow-[0_0_25px_rgba(168,85,247,0.4)] hover:shadow-[0_0_35px_rgba(168,85,247,0.6)] hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-mono"
+              >
+                {loginLoading ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>প্রমাণীকরণ চলছে...</span>
+                  </>
+                ) : lockoutSeconds > 0 ? (
+                  <span>সিস্টেম সাময়িক লক ({lockoutSeconds}s)</span>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>পাসওয়ার্ড ভেরিফাই করে প্রবেশ করুন</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-white/5 text-center">
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="text-xs text-neutral-400 hover:text-white transition-colors inline-flex items-center gap-1.5 font-mono cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>মূল ওয়েবসাইটে ফিরে যান (Back to Website)</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-8 text-center text-[11px] font-mono text-neutral-500 space-y-1">
+            <p className="flex items-center justify-center gap-1.5">
+              <Lock className="w-3 h-3 text-emerald-400" />
+              <span>End-to-End Cryptographically Protected Admin Route</span>
+            </p>
+            <p>© 2026 Ai Bangla Sovereign AI Security Infrastructure</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. Authenticated Admin Dashboard View
   return (
     <div className="pt-28 pb-20 bg-[#04060b] min-h-screen text-white font-sans">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 p-6 rounded-3xl bg-[#090d16] border border-purple-500/30 shadow-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 p-6 rounded-3xl bg-[#090d16] border border-purple-500/30 shadow-2xl">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <AiVoiceBrandLogo customLogoUrl={content?.siteLogoUrl} />
             <div className="h-8 w-px bg-white/10 hidden sm:block" />
@@ -986,13 +1369,49 @@ export function AdminPortal() {
             </div>
           </div>
 
-          <button
-            onClick={loadData}
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 text-xs font-mono flex items-center gap-2 border border-white/10 cursor-pointer self-start md:self-auto"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Sync Live Data</span>
-          </button>
+          {/* Action buttons & Logged in info */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-mono flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <User className="w-3.5 h-3.5 text-cyan-400" />
+              <span>User: <strong className="text-white">{adminUsername}</strong></span>
+            </div>
+
+            <button
+              onClick={() => {
+                setActiveTab('admin_profile');
+                setSecCurrentPassword('');
+                setSecNewUsername(adminUsername);
+                setSecNewPassword('');
+                setSecConfirmPassword('');
+                setSecError(null);
+                setSecSuccess(null);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-xs font-mono flex items-center gap-1.5 border border-purple-500/30 cursor-pointer transition-colors"
+              title="Admin Profile & Security Credentials"
+            >
+              <Key className="w-3.5 h-3.5 text-purple-400" />
+              <span>অ্যাডমিন প্রোফাইল</span>
+            </button>
+
+            <button
+              onClick={loadData}
+              className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 text-xs font-mono flex items-center gap-1.5 border border-white/10 cursor-pointer transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Sync Data</span>
+            </button>
+
+            {/* Logout Button (CSS Selector 1) */}
+            <button
+              onClick={handleAdminLogout}
+              className="px-4 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 active:scale-95 text-red-200 hover:text-white text-xs font-mono font-bold flex items-center gap-2 border border-red-500/40 hover:border-red-500/70 shadow-[0_0_15px_rgba(239,68,68,0.2)] cursor-pointer transition-all duration-200"
+              title="Logout from Admin Portal"
+            >
+              <LogOut className="w-3.5 h-3.5 text-red-400" />
+              <span>লগআউট (Logout)</span>
+            </button>
+          </div>
         </div>
 
         {/* Notification Alert */}
@@ -1003,105 +1422,209 @@ export function AdminPortal() {
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-4">
-          <button
-            onClick={() => setActiveTab('projects')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'projects'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Projects Control ({projects.length})</span>
-          </button>
+        {/* Admin Workspace Layout (Sidebar Navigation + Main Content Area) */}
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+          {/* Vertical Sidebar Navigation (CSS Selector 2) */}
+          <aside className="w-full lg:w-72 shrink-0 bg-[#090d16]/95 backdrop-blur-xl border border-white/10 rounded-3xl p-3 sm:p-4 shadow-2xl lg:sticky lg:top-24 space-y-2">
+            <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-bold">
+                  Admin Sidebar
+                </p>
+                <p className="text-xs text-neutral-200 font-bold">সাইডবার কন্ট্রোল মেনু</p>
+              </div>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" title="System Online" />
+            </div>
 
-          <button
-            onClick={() => setActiveTab('subdomains')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'subdomains'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Globe className="w-4 h-4" />
-            <span>Sub-domains Manager ({subdomains.length})</span>
-          </button>
+            <nav className="flex flex-col gap-1.5 w-full">
+              {/* 1. Projects Control */}
+              <button
+                onClick={() => setActiveTab('projects')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'projects'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Layers className={`w-4 h-4 ${activeTab === 'projects' ? 'text-white' : 'text-purple-400'}`} />
+                  <span>Projects Control</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  activeTab === 'projects' ? 'bg-white/20 text-white' : 'bg-black/40 text-neutral-400'
+                }`}>
+                  {projects.length}
+                </span>
+              </button>
 
-          <button
-            onClick={() => setActiveTab('bookings')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'bookings'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Meeting Bookings ({bookings.length})</span>
-          </button>
+              {/* 2. Sub-domains Manager */}
+              <button
+                onClick={() => setActiveTab('subdomains')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'subdomains'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Globe className={`w-4 h-4 ${activeTab === 'subdomains' ? 'text-white' : 'text-indigo-400'}`} />
+                  <span>Sub-domains Manager</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  activeTab === 'subdomains' ? 'bg-white/20 text-white' : 'bg-black/40 text-neutral-400'
+                }`}>
+                  {subdomains.length}
+                </span>
+              </button>
 
-          <button
-            onClick={() => setActiveTab('leads')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'leads'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>Contact Leads ({leads.length})</span>
-          </button>
+              {/* 3. Meeting Bookings */}
+              <button
+                onClick={() => setActiveTab('bookings')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'bookings'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Calendar className={`w-4 h-4 ${activeTab === 'bookings' ? 'text-white' : 'text-cyan-400'}`} />
+                  <span>Meeting Bookings</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  activeTab === 'bookings' ? 'bg-white/20 text-white' : 'bg-black/40 text-neutral-400'
+                }`}>
+                  {bookings.length}
+                </span>
+              </button>
 
-          <button
-            onClick={() => setActiveTab('reviews')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'reviews'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Star className="w-4 h-4 text-amber-400" />
-            <span>Client Reviews ({reviews.length})</span>
-          </button>
+              {/* 4. Contact Leads */}
+              <button
+                onClick={() => setActiveTab('leads')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'leads'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <MessageSquare className={`w-4 h-4 ${activeTab === 'leads' ? 'text-white' : 'text-emerald-400'}`} />
+                  <span>Contact Leads</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  activeTab === 'leads' ? 'bg-white/20 text-white' : 'bg-black/40 text-neutral-400'
+                }`}>
+                  {leads.length}
+                </span>
+              </button>
 
-          <button
-            onClick={() => setActiveTab('partners')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'partners'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Handshake className="w-4 h-4 text-purple-400" />
-            <span>Our Partners ({partners.length})</span>
-          </button>
+              {/* 5. Client Reviews */}
+              <button
+                onClick={() => setActiveTab('reviews')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'reviews'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Star className="w-4 h-4 text-amber-400" />
+                  <span>Client Reviews</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  activeTab === 'reviews' ? 'bg-white/20 text-white' : 'bg-black/40 text-neutral-400'
+                }`}>
+                  {reviews.length}
+                </span>
+              </button>
 
-          <button
-            onClick={() => setActiveTab('email_center')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'email_center'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Mail className="w-4 h-4 text-cyan-400" />
-            <span>Email Center & Marketing</span>
-          </button>
+              {/* 6. Our Partners */}
+              <button
+                onClick={() => setActiveTab('partners')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'partners'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Handshake className="w-4 h-4 text-purple-400" />
+                  <span>Our Partners</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  activeTab === 'partners' ? 'bg-white/20 text-white' : 'bg-black/40 text-neutral-400'
+                }`}>
+                  {partners.length}
+                </span>
+              </button>
 
+              {/* 7. Email Center & Marketing */}
+              <button
+                onClick={() => setActiveTab('email_center')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'email_center'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Mail className="w-4 h-4 text-cyan-400" />
+                  <span>Email & Marketing</span>
+                </div>
+                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+              </button>
 
-          <button
-            onClick={() => setActiveTab('content')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'content'
-                ? 'bg-purple-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                : 'bg-white/5 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            <span>Homepage Content Manager</span>
-          </button>
-        </div>
+              {/* 8. Homepage Content */}
+              <button
+                onClick={() => setActiveTab('content')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'content'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-400/40'
+                    : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Settings className={`w-4 h-4 ${activeTab === 'content' ? 'text-white' : 'text-neutral-400'}`} />
+                  <span>Homepage Content</span>
+                </div>
+              </button>
+
+              {/* 9. Admin Profile & Security Tab */}
+              <button
+                onClick={() => setActiveTab('admin_profile')}
+                className={`w-full px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer text-left ${
+                  activeTab === 'admin_profile'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] border border-emerald-400/50'
+                    : 'bg-emerald-950/20 text-emerald-300 hover:text-white hover:bg-emerald-900/30 border border-emerald-500/20'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <span>Admin Profile</span>
+                </div>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                  নিরাপত্তা
+                </span>
+              </button>
+            </nav>
+
+            {/* Quick System Info in Sidebar Footer */}
+            <div className="pt-3 border-t border-white/10 text-[11px] font-mono text-neutral-400 px-2 space-y-1">
+              <div className="flex items-center justify-between">
+                <span>Active User:</span>
+                <span className="text-cyan-300 font-bold truncate max-w-[120px]">{adminUsername}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>System:</span>
+                <span className="text-emerald-400 flex items-center gap-1 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Secured
+                </span>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Content Area */}
+          <main className="flex-1 min-w-0 w-full space-y-6">
 
         {/* TAB 1: PROJECTS CONTROL */}
         {activeTab === 'projects' && (
@@ -3748,6 +4271,253 @@ export function AdminPortal() {
           </div>
         )}
 
+        {/* TAB: ADMIN PROFILE & SOVEREIGN SECURITY */}
+        {activeTab === 'admin_profile' && (
+          <div className="space-y-8 animate-fade-in">
+            {/* Header / Intro */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-[#090d16] border border-emerald-500/30 shadow-xl">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono mb-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Sovereign Security Protocol</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-white">অ্যাডমিন প্রোফাইল ও নিরাপত্তা ব্যবস্থাপনা</h3>
+                <p className="text-neutral-400 text-xs font-mono mt-1">
+                  মাস্টার অ্যাডমিন ক্রেডেনশিয়ালস পরিবর্তন, সক্রিয় সেশন ম্যানেজমেন্ট ও ২৪ ঘণ্টার আইপি ডিফেন্স গার্ড।
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="px-3.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Strict 24h IP Lock Active
+                </span>
+              </div>
+            </div>
+
+            {/* Profile Overview & Security Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="p-6 rounded-2xl bg-[#0d121f] border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-neutral-400">অ্যাডমিন ইউজার আইডি</span>
+                  <User className="w-4 h-4 text-cyan-400" />
+                </div>
+                <div className="text-xl font-bold font-mono text-white flex items-center gap-2">
+                  <span>{adminUsername}</span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    MASTER
+                  </span>
+                </div>
+                <p className="text-[11px] text-neutral-400">এই আইডির মাধ্যমে /admin পেজে প্রবেশাধিকার নিশ্চিত করা হয়।</p>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#0d121f] border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-neutral-400">আইপি লকডাউন সিকিউরিটি</span>
+                  <Lock className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div className="text-xl font-bold font-mono text-emerald-400">
+                  সর্বোচ্চ ২ বার ট্রাই
+                </div>
+                <p className="text-[11px] text-neutral-400">২ বারের বেশি ভুল ইনপুট দিলে ওই আইপি ২৪ ঘণ্টার জন্য সম্পূর্ণ লক হয়ে যাবে।</p>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#0d121f] border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-neutral-400">পাসওয়ার্ড রিকভারি নীতি</span>
+                  <ShieldCheck className="w-4 h-4 text-purple-400" />
+                </div>
+                <div className="text-xl font-bold font-mono text-purple-300">
+                  নো ফরগেট পাসওয়ার্ড
+                </div>
+                <p className="text-[11px] text-neutral-400">বাহ্যিক কোনো রিসেট লিংক বা রিকভারি দুর্বলতা নেই।</p>
+              </div>
+            </div>
+
+            {/* Credential Update Form & Policies */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              {/* Form Column */}
+              <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-[#090d16] border border-purple-500/30 shadow-xl space-y-6">
+                <div className="border-b border-white/10 pb-4">
+                  <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                    <Key className="w-5 h-5 text-purple-400" />
+                    <span>ইউজার আইডি ও পাসওয়ার্ড পরিবর্তন করুন</span>
+                  </h4>
+                  <p className="text-xs text-neutral-400 font-mono mt-1">
+                    নিরাপত্তার স্বার্থে পরিবর্তন করতে বর্তমান মাস্টার পাসওয়ার্ড যাচাই আবশ্যক।
+                  </p>
+                </div>
+
+                {secError && (
+                  <div className="p-4 rounded-xl bg-red-950/80 border border-red-500/50 text-red-300 text-xs flex items-center gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>{secError}</span>
+                  </div>
+                )}
+
+                {secSuccess && (
+                  <div className="p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{secSuccess}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleChangeCredentials} className="space-y-5">
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300 mb-1.5 font-mono">
+                      বর্তমান মাস্টার পাসওয়ার্ড (Current Password) *
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={secShowCurrent ? 'text' : 'password'}
+                        value={secCurrentPassword}
+                        onChange={(e) => setSecCurrentPassword(e.target.value)}
+                        placeholder="বর্তমান মাস্টার পাসওয়ার্ড লিখুন"
+                        className="w-full px-4 py-3 pr-10 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setSecShowCurrent(!secShowCurrent)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white p-1"
+                      >
+                        {secShowCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/5">
+                    <label className="block text-xs font-semibold text-neutral-300 mb-1.5 font-mono">
+                      নতুন ইউজার আইডি (New User ID)
+                    </label>
+                    <input
+                      type="text"
+                      value={secNewUsername}
+                      onChange={(e) => setSecNewUsername(e.target.value)}
+                      placeholder={adminUsername}
+                      className="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                    />
+                    <p className="text-[11px] text-neutral-500 font-mono mt-1">
+                      বর্তমান ইউজার আইডি অপরিবর্তিত রাখতে চাইলে ফাঁকা রাখুন বা এটিই রাখুন।
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300 mb-1.5 font-mono">
+                      নতুন পাসওয়ার্ড (New Password)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={secShowNew ? 'text' : 'password'}
+                        value={secNewPassword}
+                        onChange={(e) => setSecNewPassword(e.target.value)}
+                        placeholder="কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড"
+                        className="w-full px-4 py-3 pr-10 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setSecShowNew(!secShowNew)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white p-1"
+                      >
+                        {secShowNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {secNewPassword && (
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300 mb-1.5 font-mono">
+                        নতুন পাসওয়ার্ড নিশ্চিত করুন (Confirm Password) *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={secShowConfirm ? 'text' : 'password'}
+                          value={secConfirmPassword}
+                          onChange={(e) => setSecConfirmPassword(e.target.value)}
+                          placeholder="নতুন পাসওয়ার্ডটি হুবহু পুনরায় লিখুন"
+                          className="w-full px-4 py-3 pr-10 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setSecShowConfirm(!secShowConfirm)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white p-1"
+                        >
+                          {secShowConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="pt-4 border-t border-white/10 flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={secSaving}
+                      className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:opacity-95 text-white font-bold text-xs font-mono flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)] cursor-pointer disabled:opacity-50"
+                    >
+                      {secSaving ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>সংরক্ষণ হচ্ছে...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          <span>ক্রেডেনশিয়ালস ডাটাবেজে সংরক্ষণ করুন</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Policy & Security Guidance Column */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="p-6 rounded-3xl bg-[#090d16] border border-cyan-500/20 space-y-4">
+                  <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
+                    <ShieldCheck className="w-5 h-5" />
+                    <span>সার্বভৌম নিরাপত্তা নীতি ও গাইডলাইন</span>
+                  </div>
+                  <ul className="space-y-3.5 text-xs text-neutral-300 leading-relaxed font-sans">
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0" />
+                      <span><strong>কোনো ফরগেট পাসওয়ার্ড নেই:</strong> বাইরের কোনো হ্যাকার বা আক্রমণকারী পাসওয়ার্ড রিসেট দুর্বলতাকে টার্গেট করে অ্যাকাউন্ট দখল করতে পারবে না।</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+                      <span><strong>২ বার ভুলে ২৪ ঘণ্টা আইপি লক:</strong> যে আইপি থেকে পরপর ২ বার ভুল পাসওয়ার্ড দেওয়ার চেষ্টা করা হবে, সেই আইপি পরবর্তী ২৪ ঘণ্টার জন্য সম্পূর্ণ লক হয়ে যাবে।</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-1.5 shrink-0" />
+                      <span><strong>ডাটাবেজে ক্লাউড সিঙ্ক:</strong> ইউজার আইডি বা পাসওয়ার্ড পরিবর্তন করা মাত্রই তা স্বয়ংক্রিয়ভাবে ক্লাউড ফায়ারস্টোর ও সার্ভারে এনক্রিপ্টেড আকারে স্থায়ীভাবে আপডেট হয়ে যায়।</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+                      <span><strong>সেশন নিরাপত্তা:</strong> অ্যাডমিন প্যানেলে কাজ শেষে ডানদিকের <strong>'লগআউট'</strong> বাটনে ক্লিক করে সেশন সুরক্ষিতভাবে শেষ করতে পারেন।</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Quick Logout Action Card */}
+                <div className="p-6 rounded-3xl bg-red-950/20 border border-red-500/30 flex items-center justify-between gap-4">
+                  <div>
+                    <h5 className="text-sm font-bold text-red-200">নিরাপদ লগআউট</h5>
+                    <p className="text-xs text-neutral-400 mt-0.5">বর্তমান ব্রাউজার সেশন মুছে ফেলে প্রস্থান করুন</p>
+                  </div>
+                  <button
+                    onClick={handleAdminLogout}
+                    className="px-4 py-2.5 rounded-xl bg-red-600/30 hover:bg-red-600/50 text-red-200 hover:text-white border border-red-500/50 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <LogOut className="w-4 h-4 text-red-400" />
+                    <span>লগআউট</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+          </main>
+        </div>
+
         {/* EDIT / RESCHEDULE BOOKING MODAL */}
         {editingBooking && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -4377,6 +5147,131 @@ export function AdminPortal() {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Security & Credentials Update Modal */}
+        {showSecurityModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+            <div className="bg-[#090d16] border border-purple-500/30 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-6">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-purple-500/20 text-purple-300">
+                    <Key className="w-5 h-5 text-purple-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white">সিকিউরিটি ক্রেডেনশিয়ালস পরিবর্তন</h3>
+                    <p className="text-xs text-neutral-400 font-mono">Update User ID & Master Password</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowSecurityModal(false)}
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {secError && (
+                <div className="p-3.5 rounded-xl bg-red-950/80 border border-red-500/50 text-red-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                  <span>{secError}</span>
+                </div>
+              )}
+
+              {secSuccess && (
+                <div className="p-3.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>{secSuccess}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleChangeCredentials} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-300 mb-1 font-mono">
+                    বর্তমান পাসওয়ার্ড (Current Password) *
+                  </label>
+                  <input
+                    type="password"
+                    value={secCurrentPassword}
+                    onChange={(e) => setSecCurrentPassword(e.target.value)}
+                    placeholder="বর্তমান মাস্টার পাসওয়ার্ড লিখুন"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                    required
+                  />
+                </div>
+
+                <div className="pt-2 border-t border-white/10">
+                  <label className="block text-xs font-semibold text-neutral-300 mb-1 font-mono">
+                    নতুন ইউজার আইডি (New User ID)
+                  </label>
+                  <input
+                    type="text"
+                    value={secNewUsername}
+                    onChange={(e) => setSecNewUsername(e.target.value)}
+                    placeholder={adminUsername}
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                  />
+                  <p className="text-[10px] text-neutral-500 font-mono mt-1">পরিবর্তন করতে না চাইলে ফাঁকা রাখুন।</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-300 mb-1 font-mono">
+                    নতুন পাসওয়ার্ড (New Password)
+                  </label>
+                  <input
+                    type="password"
+                    value={secNewPassword}
+                    onChange={(e) => setSecNewPassword(e.target.value)}
+                    placeholder="কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                {secNewPassword && (
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300 mb-1 font-mono">
+                      নতুন পাসওয়ার্ড নিশ্চিত করুন (Confirm Password) *
+                    </label>
+                    <input
+                      type="password"
+                      value={secConfirmPassword}
+                      onChange={(e) => setSecConfirmPassword(e.target.value)}
+                      placeholder="নতুন পাসওয়ার্ড পুনরায় লিখুন"
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-cyan-400"
+                      required
+                    />
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setShowSecurityModal(false)}
+                    className="px-4 py-2 rounded-xl border border-white/10 text-neutral-400 hover:text-white text-xs font-mono cursor-pointer"
+                  >
+                    বাতিল (Cancel)
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={secSaving}
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white text-xs font-bold font-mono flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-lg"
+                  >
+                    {secSaving ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>সংরক্ষণ হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" />
+                        <span>আপডেট ও সংরক্ষণ করুন</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

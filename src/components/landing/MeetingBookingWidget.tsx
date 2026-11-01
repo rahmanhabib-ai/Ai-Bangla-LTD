@@ -202,6 +202,33 @@ export function MeetingBookingWidget({ onSuccess, content }: MeetingBookingWidge
                 <span>Confidential Non-Disclosure Agreement (NDA)</span>
               </div>
             </div>
+
+            {/* Direct WhatsApp Quick Chat Box */}
+            <div className="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-wider">সরাসরি WhatsApp সাপোর্ট</span>
+                </div>
+                <p className="text-xs text-neutral-300">
+                  জরুরি আলোচনা বা তাৎক্ষণিক উত্তরের জন্য WhatsApp করুন
+                </p>
+                <p className="text-sm font-mono font-bold text-white tracking-wide">
+                  +880 1815-034647
+                </p>
+              </div>
+              <a
+                href="https://wa.me/8801815034647?text=Hello%20Ai%20Bangla%20Team%2C%20I%20would%20like%20to%20discuss%20a%20project."
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all hover:scale-105 active:scale-95"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.34C9.33 7.34 9 7.41 8.73 7.71C8.46 8.01 7.69 8.73 7.69 10.2C7.69 11.67 8.76 13.08 8.91 13.28C9.06 13.49 10.97 16.44 13.91 17.71C14.61 18.01 15.15 18.19 15.58 18.33C16.28 18.55 16.92 18.52 17.42 18.45C17.98 18.36 19.14 17.74 19.38 17.06C19.63 16.39 19.63 15.81 19.55 15.69C19.48 15.57 19.28 15.5 18.98 15.35C18.68 15.2 17.21 14.47 16.93 14.37C16.66 14.27 16.46 14.22 16.26 14.52C16.06 14.82 15.49 15.5 15.31 15.69C15.14 15.89 14.97 15.91 14.67 15.76C14.37 15.61 13.41 15.3 12.27 14.28C11.39 13.49 10.79 12.52 10.62 12.22C10.45 11.92 10.6 11.76 10.75 11.61C10.89 11.47 11.06 11.25 11.21 11.07C11.36 10.9 11.41 10.77 11.51 10.57C11.61 10.37 11.56 10.2 11.48 10.05C11.41 9.9 10.81 8.42 10.56 7.82C10.31 7.22 10.06 7.31 9.88 7.31C9.71 7.31 9.53 7.34 9.53 7.34Z" />
+                </svg>
+                <span>WhatsApp চ্যাট</span>
+              </a>
+            </div>
           </div>
 
           {/* Right Form */}
